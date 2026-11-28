@@ -4,8 +4,8 @@
 - 文档子类：工程
 - 状态：有效
 - 创建日期：2026-10-29
-- 最后更新：2026-11-26
-- 最近目录核对：2026-11-26（核对配置包清单、树桩镇战斗与地图验收、课程预览和双语下载入口、默认英文首页、更新日志、反馈目录、QuickStart 桌面工具和双语安装指南）。2026-11-23（AI分步发布、投影兼容与专项验收）；2026-11-23（规则文件增量暂存、既有性能与远程KP验收清单）；详见[增量暂存验收](../../../engineering/acceptance/rule-stage-delta/README.md)。 2026-11-23（AI 模糊需求恢复源码、冻结差量和验收清单）。 2026-11-23（聊天交互修复、冻结组件与浏览器验收）。
+- 最后更新：2026-11-28
+- 最近目录核对：2026-11-28（Win64 体验包启动器与构建入口）；2026-11-26（核对配置包清单、树桩镇战斗与地图验收、课程预览和双语下载入口、默认英文首页、更新日志、反馈目录、QuickStart 桌面工具和双语安装指南）。2026-11-23（AI分步发布、投影兼容与专项验收）；2026-11-23（规则文件增量暂存、既有性能与远程KP验收清单）；详见[增量暂存验收](../../../engineering/acceptance/rule-stage-delta/README.md)。 2026-11-23（AI 模糊需求恢复源码、冻结差量和验收清单）。 2026-11-23（聊天交互修复、冻结组件与浏览器验收）。
 - 关联文档：[工程文档索引](README.md)、[文档维护标准](../../standards/document-maintenance.md)
 
 ## 工程实际目录
@@ -310,6 +310,11 @@
 | `engineering/desktop/tests/test_desktop.py` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `engineering/desktop/verify_environment.py` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `launcher-config.json` | Windows 安装/启动工具、配置、测试或更新问题文档 |
+| `QuickStart/win64/Start.cmd` | 体验包本机开房入口 |
+| `QuickStart/win64/Tools.cmd` | 体验包工具入口 |
+| `QuickStart/win64/launcher.py` | 体验包工具菜单与进程启动 |
+| `QuickStart/win64/build.py` | 基于 preview.2 ZIP 构建 preview.3 |
+| `QuickStart/win64/README.txt` | 体验包双语开局说明 |
 | `QuickStart/启动OnlineCOC.exe` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `QuickStart/安装依赖.exe` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `docs/plans/Issues/issue-002-desktop-interaction-validation.md` | 桌面工具验收记录或后续问题 |

@@ -2,6 +2,10 @@
 
 [User guide](README.md) · [Development process](PROCESS.md) · [Issue register](docs/plans/Issues/README.md)
 
+## 28 November 2026 · Windows x64 v0.1.0-preview.3
+
+- `Start.cmd` opens the Stumpsville host panel directly. Multiplayer, AI settings and the engine console are available from `Tools.cmd`. [Windows preview](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.3)
+
 ## 26 November 2026 · Rulepacks
 
 - Removed Lasers & Feelings from the repository. Stumpsville and the mini detective pack remain available. [Rulepack catalog](rulepacks/catalog.md)

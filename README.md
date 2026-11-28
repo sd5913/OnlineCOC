@@ -4,15 +4,16 @@
 
 OnlineCOC is a prototype engine for running multiplayer tabletop RPGs. The host's computer resolves actions and saves the room between sessions. Players use a browser and see the information their characters are allowed to know.
 
-## How the engine fits together
+<details>
+<summary>Design philosophy and architecture</summary>
 
-| Part | Responsibility |
-| --- | --- |
-| Engine | The Python host checks permissions, runs Lua rules and records the results in the room's save. Players share one campaign, even when they have discovered different things. [Engine architecture](docs/current/engineering/first-test.md) |
-| Extension modules | The LAN gateway and web module connect players to the host. The optional room AI can propose rule changes for the game master (GM) to review during play. [Module directory](engineering/README.md) |
-| Rulepacks | A pack supplies a particular game's rules, content and player interface. Stumpsville is one example. [Rulepack directory](rulepacks/README.md) |
+OnlineCOC aims to bring the improvisation of an in-person tabletop game online. The computer handles calculations, tracks discoveries and saves the session, giving the game master (GM) more time to respond to players. When someone tries something the rules did not anticipate, the GM can use AI to draft a rule or add content during play and decide how to resolve the action.
 
-**For GMs and players**, the engine supports local playtests, LAN tables and remote browser sessions that can resume from the same save. **For rule authors**, a pack is a place to try a new mechanic: write the action in Lua, run it in a test room and inspect the result. [Lua authoring guide](docs/current/engineering/lua-authoring.md)
+The game interface and host backend are separate. Development currently focuses on the backend. The engine provides Lua rule authoring, execution and development tools, with modules for networking, AI and localization. Rulepack authors supply the mechanics, story, audiovisual assets and interactions for their own games. They can test their rules in a room as they build. Visual authoring tools for beginners are a possible future addition. [Engine architecture](docs/current/engineering/first-test.md) · [Rulepack development guide](rulepacks/README.md) · [Lua authoring guide](docs/current/engineering/lua-authoring.md)
+
+</details>
+
+**Team roles**　Zion leads engineering development and iteration. yakiex defines requirements, follows up on feedback and tests changes.
 
 <a id="play-stumpsville"></a>
 
@@ -21,13 +22,13 @@ OnlineCOC is a prototype engine for running multiplayer tabletop RPGs. The host'
 <details>
 <summary>Expand for the Windows download, first-session walkthrough and videos</summary>
 
-This example uses the **Stumpsville** rulepack. The host needs Windows 10/11 x64. One computer with two browser tabs is enough to try the GM and player roles. The preview includes the runtime for offline installation. [Release notes](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.2)
+This example uses the **Stumpsville** rulepack. The host needs Windows 10/11 x64. One computer with two browser tabs is enough to try the GM and player roles. The preview includes the runtime for offline installation. [Release notes](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.3)
 
 **Launch the example**
 
-1. Download the [Win64 preview ZIP](https://github.com/sd5913/OnlineCOC/releases/download/v0.1.0-preview.2/OnlineCOC-Win64-v0.1.0-preview.2.zip).
+1. Download the [Win64 preview ZIP](https://github.com/sd5913/OnlineCOC/releases/download/v0.1.0-preview.3/OnlineCOC-Win64-v0.1.0-preview.3.zip).
 2. Extract the entire ZIP to a short, writable path such as `D:\Games`.
-3. Double-click `OnlineCOC-preview\Start.cmd`. The menu appears when setup is complete.
+3. Double-click `OnlineCOC-preview\Start.cmd`. The Stumpsville host panel opens after offline setup.
 
 <a id="from-source"></a>
 
@@ -38,10 +39,9 @@ From a full source checkout, use these two steps instead:
 
 **Host a local session**
 
-1. Select local play (**本机树桩镇** in the preview menu).
-2. Create a save slot in the host panel.
-3. Set an initial password of at least eight characters.
-4. Click **启动房间** to start the room.
+1. Create a save slot in the host panel.
+2. Set an initial password of at least eight characters.
+3. Click **启动房间** to start the room.
 
 **Take both seats on one computer**
 
@@ -59,6 +59,8 @@ Keep the host panel and GM tab open during play. For character rules, combat and
 <a id="room-ai"></a>
 
 **Other ways to play**
+
+Double-click `Tools.cmd` in the preview folder for multiplayer, AI settings or the engine console.
 
 - **Same LAN.** Friends join using the player address shown on the host's LAN panel. [LAN setup](rulepacks/stumpsville/docs/current/usage.md)
 - **Remote play.** The host needs publishing authorization and trusted HTTPS. Players join with a URL and room code. [Web hosting guide](rulepacks/stumpsville/docs/current/web.md)
