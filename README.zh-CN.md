@@ -66,13 +66,17 @@ OnlineCOC 想把线下跑团中共同想象、临场裁定的体验带到线上�
 - **异地游玩。** 房主需要平台发布授权和可信 HTTPS。玩家使用加入网址和房间代号进房。[网页开房指南](rulepacks/stumpsville/docs/current/web.md)
 - **房间 AI。** 体验包预设 DeepSeek，使用房主自己的 API Key；允许外发的房间资料由主持决定。[房间 AI 指南](rulepacks/stumpsville/docs/current/integrations.md)
 
-**宣传片 · 32 秒**
+**宣传片 · 33 秒**
 
-https://github.com/user-attachments/assets/77f2f9d5-764e-4253-a489-76faf2667087
+跟随小鼠走进树桩镇，再回到跑团桌前，看主持人批准 AI 起草的临时规则、玩家按新阈值投骰。演示使用本地模拟模型。
 
-**开局指南 · 1 分 45 秒 · 中文旁白，中英文字幕**
+https://github.com/user-attachments/assets/8a0552ea-d39d-47b5-bba1-de39b7c20190
 
-https://github.com/user-attachments/assets/b236b238-37fa-4cf6-8eb6-e6061aa46a11
+**首次开局教学 · 1 分 13 秒**
+
+从双击 `Start.cmd` 开始，跟随房主开房，切换主持和玩家视角，完成第一次线索探索。两片均配有中文旁白和中英同屏字幕。
+
+https://github.com/user-attachments/assets/74836b64-f2d5-47cb-bb33-ebf2b371c3a8
 
 </details>
 

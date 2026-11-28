@@ -66,13 +66,17 @@ Double-click `Tools.cmd` in the preview folder for multiplayer, AI settings or t
 - **Remote play.** The host needs publishing authorization and trusted HTTPS. Players join with a URL and room code. [Web hosting guide](rulepacks/stumpsville/docs/current/web.md)
 - **Room AI.** The preview's AI settings use a DeepSeek preset and the host's own API key. The GM controls which room data may be shared. [Room AI guide](rulepacks/stumpsville/docs/current/integrations.md)
 
-**Trailer · 32 seconds**
+**Trailer · 33 seconds**
 
-https://github.com/user-attachments/assets/77f2f9d5-764e-4253-a489-76faf2667087
+Follow a mouse into Stumpsville, then watch the keeper approve an AI-drafted rule and a player roll against the new target. The demo uses a local model simulator.
 
-**First-session walkthrough · 1 min 45 sec · Chinese narration, English and Chinese captions**
+https://github.com/user-attachments/assets/8a0552ea-d39d-47b5-bba1-de39b7c20190
 
-https://github.com/user-attachments/assets/b236b238-37fa-4cf6-8eb6-e6061aa46a11
+**First-session walkthrough · 1 min 13 sec**
+
+Start with `Start.cmd`, open a room, switch between keeper and player, and follow the first clue. Both videos have Mandarin narration and on-screen Chinese and English captions.
+
+https://github.com/user-attachments/assets/74836b64-f2d5-47cb-bb33-ebf2b371c3a8
 
 </details>
 
