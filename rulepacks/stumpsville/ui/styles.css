@@ -75,7 +75,7 @@ main { padding:28px 32px; min-width:0; max-width:1800px; width:100%; margin:0 au
 .effects-clues p { margin:4px 0; }
 .effects-result>p,.effects-clues p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
 .effects-popup,.dice-popup,#toast { opacity:1; transition:opacity .28s ease-out; }
-.effects-popup.fading,.dice-popup.fading,#toast.fading { opacity:0; pointer-events:none; }
+.effects-popup.fading,.dice-popup.fading,#toast.fading { opacity:0; }
 @media(prefers-reduced-motion:reduce){ .effects-popup,.dice-popup,#toast { transition:none; } }
 .node-map rect { fill:#fffdf5; stroke:var(--ink); }
 .node-map g { cursor:pointer; }

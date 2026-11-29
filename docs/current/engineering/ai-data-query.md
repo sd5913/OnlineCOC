@@ -4,7 +4,7 @@
 - 文档子类：工程
 - 状态：有效
 - 创建日期：2026-11-15
-- 最后更新：2026-11-23
+- 最后更新：2026-11-29
 - 关联文档：[AI 运行时](ai-runtime.md)、[嵌入组件](ai-pack-embedding.md)、[房间格式](room-format.md)、[剩余计划](../../plans/ai-data-query-adjudication.md)、[通用请求与决定规划](../../plans/interaction-records.md)
 
 ## 当前能力
@@ -180,3 +180,16 @@ PL 在生成前自动预载本人空 query 目录，计入 24 次查询；非空
 专项覆盖字段保留、分页外重复键、猜引用、过期基线、重叠编辑、数组删除限制、PL/外发/查询禁用以及真实三检后高危人工批准；该阶段首次失败和复验关系见[验收记录](../../../engineering/acceptance/ai-runtime/data-edits-results.json)。包侧真实模型复验独立记录。
 
 阶段验收、初跑与复验关系见[开发记录](../../history/2026-11-20-ai-development-records.md)。
+
+
+## 本人行动日志与 AI 补记
+
+AI 的 `room_read_action_log` 在已绑定会话内读取本人记录：`kind=events`（默认）读取发送时冻结的包事件；`kind=notes` 读取 AI 仓库中的补记。参数支持 `limit`（默认20、最多50）和上一页返回的正整数 `before`。包事件只有 `kind=event`、`visibility=private` 且 `data.ownerAccountId` 与会话 owner 精确一致才返回；不从拼接 ID 推断本人，不使用 KP 的扩大可见范围。缺少 owner 字段的旧投影不返回。事件按 `data.recordedAt`（Unix秒）倒序，分页使用冻结列表的位置；需刷新到下一次请求才能看到发送后新事件。
+
+原始事件仍由包持有。受限事件读取不要求先导入知识库，但玩家仍须具备原有个人知识服务和外发授权；没有开放通用 PL 数据查询。每条已读事件保存源身份及摘要，后续发送、响应和读取复验源仍属于本人且内容相同。严格玩家答案只选择工具发出的 evidenceId，由服务器转写并标记“本人行动日志”；不会生成虚假的 knowledge 链接。
+
+`room_append_action_log({text})` 可主动追加相关提醒或总结，正文1–4000字符，服务器绑定当前会话owner与原请求，不接受账号、时间或记录ID参数。存入 AI 仓库 `settings.ownerLog`，显示为“AI 补记（不是执行回执）”，不修改包文件、不执行游戏行动、不证明行动成功。每原请求只能追加一条：相同正文重试返回原记录及 `deduplicated=true`；变更正文返回 `OWNER_LOG_CONFLICT`。无更新/删除入口；仓库提交也拒绝删改已有补记。达到房间10000条上限返回 `OWNER_LOG_LIMIT`，不覆盖旧记录。
+
+包/UI共读使用现有认证路径 `POST /api/v1/ai/data/owner_log`，携带Origin和CSRF。body为 `{}` 或 `{limit,before}`；owner只能取已认证账号，KP也只读自己。响应 `{schemaVersion:1,owner,source:"ai_note",items,nextBefore}`，items含 `id`（与entryId同值）、`text`、`createdAt`（Unix秒浮点）、`sequence`、`source:"ai_note"`、`sessionId`、`requestId`、`digest`。默认20条，按sequence倒序；nextBefore为整数或null。该路径只读，不产生查询命令回执；未开放人工HTTP追加。对外发送另需private外发同意，AI禁用、会话删除/归属变化、身份或授权变化、请求取消时追加失败。若写入已持久化但回执中断，原请求同正文重试不会再增加一条。
+
+接口由AI模块通过现有 data 动态路由提供，无引擎文件变更。验证与边界见 [本人日志验收](../../../engineering/acceptance/ai-owner-log/README.md)。

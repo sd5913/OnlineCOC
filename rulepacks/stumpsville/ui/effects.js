@@ -30,6 +30,15 @@ const clueKey=clue=>clue.id?String(clue.location??'')+':'+clue.id:null;
 const sceneClues=state=>(state.locations||[]).flatMap(place=>(place.clues||[]).map(clue=>({...clue,location:clue.location??place.index})));
 function newClues(clues){return (clues||[]).filter(clue=>{const key=clueKey(clue);if(!key||knownClues.has(key))return false;knownClues.add(key);return true;});}
 function stopLifetime(){clearTimeout(expiry);clearTimeout(fade);if(popup)popup.classList.remove('fading');}
+function startLifetime(){
+  stopLifetime();
+  if(!popup || popup.hidden)return;
+  expiry=setTimeout(()=>{
+    popup.classList.add('fading');
+    const reduced=document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+    fade=setTimeout(dismiss,reduced?0:280);
+  },3000);
+}
 function dismiss(){stopLifetime();if(popup)popup.hidden=true;clearTimeout(timer);timer=setTimeout(showNext,80);}
 function reset(){scope='';seen.clear();knownClues.clear();snapshot=null;queue=[];notificationKey='';presented=new Set();queuedNotices=new Set();acking=new Set();clearTimeout(timer);stopLifetime();if(popup)popup.hidden=true;}
 function showNext(){
@@ -45,6 +54,8 @@ function showNext(){
     popup.querySelector('.effects-log').onclick=()=>{dismiss();openLog('records');};
     popup.querySelector('.effects-clues-link').onclick=()=>{dismiss();openLog('clues');};
     popup.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();dismiss();}});
+    popup.addEventListener('mouseenter',stopLifetime);
+    popup.addEventListener('mouseleave',startLifetime);
     document.body.append(popup);
   }
   const event=queue.shift();stopLifetime();popup.dataset.eventId=event.id||'';
@@ -65,12 +76,7 @@ function showNext(){
   const clueLink=popup.querySelector('.effects-clues-link');clueLink.textContent=translate('effects.viewClues');clueLink.hidden=!event.clues?.length;
   popup.hidden=false;
   if(event.notificationId)presentedNotice(event.notificationId);
-  // Polling and newly queued notices must not extend this notice's lifetime.
-  expiry=setTimeout(()=>{
-    popup.classList.add('fading');
-    const reduced=document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
-    fade=setTimeout(dismiss,reduced?0:280);
-  },3000);
+  if(!popup.matches(':hover'))startLifetime();
 }
 export const effectsUI={
   configure(t,render,isBusy,log,result=()=>'',ack=async()=>{}){translate=t;renderChanges=render;busy=isBusy;openLog=log;renderResult=result;acknowledge=ack;},

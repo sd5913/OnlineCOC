@@ -130,7 +130,7 @@ class Generation:
                 require(all(current[k]==old[k] for k in ('memberId','role','authorizationEpoch')),'PERMISSION_DENIED')
             from .access import validate_context
             safe=copy.deepcopy(context)
-            safe['facts']={k:v for k,v in facts.items() if k in ('sessionAccess','aiPolicyRevision','aiReadScope','intentRequests')}
+            safe['facts']={k:v for k,v in facts.items() if k in ('sessionAccess','aiPolicyRevision','aiReadScope','intentRequests','ownerLogReads')}
             validate_context(c.host,c.repository,room,safe)
             dependencies=list(facts.get('historyContexts',[]))+[item['contextRef'] for item in facts.get('historyIntents',[])]
             for ref in dependencies:

@@ -133,15 +133,7 @@ def main():
                 checks.append('updated native AI component and semantic editor load through explicit public resources; KP send dispatches once; provider admin stays private; malformed drafts remain rejected')
                 players=[];games=[]
                 for i in (1,2):
-                    context=browser.new_context(viewport={'width':1440,'height':900});page=context.new_page();page.goto(url)
-                    page.locator('#name').fill('nativeplayer'+str(i));page.locator('#password').fill('123456')
-                    page.get_by_role('button',name='注册',exact=True).click();page.locator('#lobby').wait_for()
-                    page.locator('#room-code').fill(status['roomCode']);page.get_by_role('button',name='加入房间',exact=True).click()
-                    with context.expect_page() as popup:page.locator('#enter-game').click()
-                    game=popup.value;game.on('pageerror',lambda e:errors.append(str(e)));game.wait_for_load_state();page.close()
-                    game.locator('#connect').click();game.locator('#game-login').wait_for(timeout=45000)
-                    game.locator('#game-name').fill('player'+str(i));game.locator('#game-password').fill(password);game.locator('#game-login button[type=submit]').click()
-                    frame=game.frame_locator('#package-frame iframe');frame.locator('.identity').wait_for(timeout=40000)
+                    context,game,frame=join_web_player(browser,url,status,password,i,errors)
                     players.append(WebPlayer(frame));games.append(game)
                 a,b=players;frame=a.frame
                 frame.locator('body').evaluate("()=>location.hash='/play/scene'")
@@ -248,4 +240,90 @@ def main():
     write_json(PACK/'tests/map-ai-results.json',record);print(json.dumps(record,ensure_ascii=False,indent=2))
 
 
-if __name__=='__main__':main()
+def join_web_player(browser,url,status,password,i,errors):
+    context=browser.new_context(viewport={'width':1440,'height':900});page=context.new_page();page.goto(url)
+    page.locator('#name').fill('nativeplayer'+str(i));page.locator('#password').fill('123456')
+    page.get_by_role('button',name='注册',exact=True).click();page.locator('#lobby').wait_for()
+    page.locator('#room-code').fill(status['roomCode']);page.get_by_role('button',name='加入房间',exact=True).click()
+    with context.expect_page() as popup:page.locator('#enter-game').click()
+    game=popup.value;game.on('pageerror',lambda e:errors.append(str(e)));game.wait_for_load_state();page.close()
+    game.locator('#connect').click();game.locator('#game-login').wait_for(timeout=45000)
+    game.locator('#game-name').fill('player'+str(i));game.locator('#game-password').fill(password);game.locator('#game-login button[type=submit]').click()
+    frame=game.frame_locator('#package-frame iframe');frame.locator('.identity').wait_for(timeout=40000)
+    return context,game,frame
+
+def web_chat():
+    output=PACK/'tests/output'/('web-chat-'+secrets.token_hex(4));output.mkdir(parents=True)
+    errors=[]
+    reminder='AI 提醒：下次行动前核对自己的已结算记录。'
+    def responder(req):
+        answers=[json.loads(m['content']) for m in req['messages'] if m['role']=='tool']
+        if len(answers)<2:
+            name,args=(('room_read_action_log',{'kind':'events','limit':5}),('room_append_action_log',{'text':reminder}))[len(answers)]
+            return {'role':'assistant','content':None,'tool_calls':[{'type':'function','id':name,'function':{'name':name,'arguments':json.dumps(args,ensure_ascii=False)}}]}
+        def evidence(node):
+            if isinstance(node,list):
+                for item in node:yield from evidence(item)
+            if isinstance(node,dict):
+                if 'evidenceId' in node:yield node['evidenceId']
+                for item in node.values():yield from evidence(item)
+        refs=list(dict.fromkeys(evidence(answers)))
+        return {'role':'assistant','content':json.dumps({'kind':'known','evidence':refs[:1]+refs[-1:] if len(refs)>1 else refs,'next':'none'})}
+    with provider(output,responder) as (config,calls),directory(output,web=True) as (network,url):
+        with running('web-chat',data=output/'game',ai_config=config,web_config=network,no_browser=True) as (runtime,password):
+            kp,player,other=provision(runtime,password)
+            status=kp.request('/package/web/status')
+            with owned_room(url,None,status,secrets.token_hex(3)),sync_playwright() as pw:
+                browser=pw.chromium.launch(channel='msedge',headless=True)
+                context,game,frame=join_web_player(browser,url,status,password,1,errors)
+                frame.locator('body').evaluate("()=>location.hash='/play/scene'")
+                frame.locator('#comm-tab-ai').click()
+                editor=frame.locator('#player-ai-embedded .reference-editor')
+                try:
+                    editor.fill('查看我最近的行动日志，并追加一条提醒。',timeout=20000)
+                    frame.locator('#player-ai-embedded #send').click()
+                    expect(frame.locator('#player-ai-embedded #history')).to_contain_text('AI 补记',timeout=45000)
+                    page=WebPlayer(frame)
+                    query={'path':'ai/data/owner_log','method':'POST','body':{'limit':20}}
+                    assert [n['text'] for n in page.request('package/ai',query)['items']]==[reminder]
+                    assert not other.request('/api/v1/ai/data/owner_log',{'limit':20})['items']
+                    assert page.request('package/ai',{**query,'body':{'owner':'player2'}},True).get('code')
+                    frame.locator('body').evaluate("()=>location.hash='/play/records'")
+                    expect(frame.locator('#action-feedback')).to_contain_text(reminder)
+                    assert len(calls)==3 and not errors,(len(calls),errors)
+                    tool_read=next(json.loads(m['content']) for m in calls[1]['messages'] if m['role']=='tool')
+                    assert 'evidenceId' in json.dumps(tool_read),tool_read
+                    print('PASS personal event returned as evidence; append visible in log; other player isolated',flush=True)
+                except Exception:
+                    print('AI panel:',frame.locator('#player-ai-embedded').inner_text(), 'browser errors',errors, 'calls',len(calls),flush=True)
+                    raise
+                browser.close()
+                # Same HTTP origin checks as LAN, with DNS restricted to loopback.
+                previous=runtime.origin
+                runtime.origin=previous.replace('127.0.0.1','sv-room.test')
+                lan=pw.chromium.launch(channel='msedge',headless=True,args=['--no-proxy-server','--host-resolver-rules=MAP sv-room.test 127.0.0.1'])
+                try:
+                    page=lan.new_page(viewport={'width':1440,'height':900})
+                    page.goto(runtime.origin+'/sessions/lan-pl/')
+                    assert not page.evaluate('window.isSecureContext')
+                    page.locator('[name=loginName]').fill('player2')
+                    page.locator('[name=password]').fill(password)
+                    page.get_by_role('button',name='进入冒险',exact=True).click()
+                    page.locator('.identity').wait_for()
+                    page.locator('a[href="#/play/scene"]').first.click()
+                    page.locator('#comm-tab-ai').click()
+                    page.locator('.reference-editor').fill('查看我最近的行动日志，并追加一条提醒。')
+                    page.locator('#player-ai-embedded #send').click()
+                    expect(page.locator('#player-ai-embedded #history')).to_contain_text('AI 补记',timeout=45000)
+                    print('PASS ordinary HTTP player chat without secure context',flush=True)
+                finally:
+                    runtime.origin=previous
+                    lan.close()
+    write_json(output/'results.json',{'passed':True,'checkedAt':datetime.now().astimezone().isoformat(),
+        'webRTC':True,'insecureHttp':True,'evidenceRead':True,'noteVisibleInLog':True,'ownerIsolation':True,
+        'provider':'loopback fixture','externalModelCalls':0})
+    print('PASS WebRTC player receives reply after reading and appending personal log',output.name)
+
+if __name__=='__main__':
+    import sys
+    web_chat() if '--web-chat' in sys.argv else main()

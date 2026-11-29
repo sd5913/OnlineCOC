@@ -47,6 +47,13 @@ def consultation(client, payload):
         body = payload.get('body')
         if isinstance(body, dict) and set(body) == {'tokens'} and isinstance(body['tokens'], list) and len(body['tokens']) <= 12 and all(isinstance(t, str) and len(t) <= 1700 for t in body['tokens']):
             return client.request('/ai/references/resolve', body)
+    if method == 'POST' and path == 'ai/data/owner_log':
+        body = payload.get('body')
+        if (isinstance(body,dict) and set(body) <= {'limit','before'}
+                and type(body.get('limit',20)) is int and 1 <= body.get('limit',20) <= 50
+                and ('before' not in body or type(body['before']) is int and body['before'] > 0)):
+            return client.request('/ai/data/owner_log',body)
+        reject()
     if method == 'POST' and path in {'ai/data/search','ai/data/read','ai/data/chat','ai/data/case'}:
         body=payload.get('body')
         if isinstance(body,dict):return client.request('/'+path,body)

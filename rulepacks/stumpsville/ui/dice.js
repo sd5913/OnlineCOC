@@ -25,10 +25,17 @@ function showNext(){
   popup.querySelector('.dice-phase').textContent=translate('dice.rolling');
   popup.dataset.phase='rolling';popup.hidden=false;
   const reduced=localStorage.getItem(motionKey)==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pause=()=>{clearTimeout(timer);clearTimeout(fade);popup.classList.remove('fading');};
+  const resume=()=>{
+    if(popup.hidden||popup.dataset.phase!=='result')return;
+    pause();
+    timer=setTimeout(()=>{popup.classList.add('fading');fade=setTimeout(close,reduced?0:280);},3000);
+  };
+  popup.onmouseenter=pause;popup.onmouseleave=resume;
   reveal=setTimeout(()=>{
     popup.dataset.phase='result';popup.querySelector('.dice-popup-results').hidden=false;
     popup.querySelector('.dice-phase').textContent=translate('dice.settled');
-    timer=setTimeout(()=>{popup.classList.add('fading');fade=setTimeout(close,reduced?0:280);},3000);
+    if(!popup.matches(':hover'))resume();
   },reduced?0:800);
 }
 export const diceUI={

@@ -50,6 +50,8 @@ def binding(host, repository, request):
 
 
 def validate_context(host, repository, room, context):
+    from .owner_log import recheck
+    recheck(host,repository,room,context)
     current = policy(repository)
     facts = context.get('facts', {})
     if 'aiPolicyRevision' in facts:

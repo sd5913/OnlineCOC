@@ -526,6 +526,9 @@ class Coordinator:
                 for reference in payload.get('selectedReferences',[]):
                     reference['token']=f"[[{reference['kind']}:{reference['id']}@{reference['revision']}]]"
                 messages = [{"role": "system", "content": known_answers.INSTRUCTIONS if strict else SYSTEM}, {"role": "user", "content": canonical(payload).decode()}]
+                from . import owner_log
+                if access.get('sessionId'):
+                    messages[0]['content']+='\n'+owner_log.INSTRUCTIONS
                 from .references import TOKEN
                 from .answers import validate_answer, parse_answer
                 issued={f"[[{r['kind']}:{r['id']}@{r['revision']}]]" for r in payload.get('selectedReferences',[])}
@@ -554,6 +557,8 @@ class Coordinator:
                     trace.at('context_recheck', turn=turn)
                     generation.guard()
                     available_tools = (knowledge.TOOLS if strict else TOOLS + ADMIN_TOOLS if admin else TOOLS) if turn < profile["limits"]["maxToolRounds"] else []
+                    if available_tools and access.get('sessionId') and self.host.state()['aiControl']['settings']['externalSources']['private']:
+                        available_tools=available_tools+owner_log.TOOLS
                     if not strict:
                         from .data_queries import generation_tools
                         available_tools=generation_tools(available_tools,request,payload)
@@ -647,7 +652,14 @@ class Coordinator:
                                 continue
                             entry = trace.tool(name, args)
                             trace.at('tool_execute')
-                            if strict:
+                            if name in owner_log.NAMES:
+                                try:value=self.application.owner_log.execute(generation,request,name,args,known_pool if strict else None)
+                                except AiError as exc:
+                                    if exc.code not in ('INPUT_INVALID','QUERY_RESULT_LIMIT','OWNER_LOG_CONFLICT'):raise
+                                    entry.update(status='rejected',code=exc.code)
+                                    value={'error':{'code':exc.code},'notice':'Use a smaller log page or correct the arguments. OWNER_LOG_CONFLICT means this request already appended a different note: read kind=notes, preserve the existing note, do not replay or replace it.'}
+                                context_ref=digest(snapshot[0]);self.repository.update(remember_context)
+                            elif strict:
                                 proofs=len(snapshot[0]['facts']['knowledgeProofs'])
                                 try:value=await asyncio.to_thread(knowledge.attach,read_host,snapshot[0],name,args,known_pool)
                                 except (AiError,DomainError) as exc:

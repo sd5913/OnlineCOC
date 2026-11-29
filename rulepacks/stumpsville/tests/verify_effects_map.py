@@ -42,6 +42,9 @@ def main():
         kp, p1, p2 = provision(runtime, password)
         actor = p1.state()['character']['instanceId']
         kp.action('actor.update', {'id': actor, 'numbers': {'armor': 0, 'hp': 6, 'maxHp': 6, 'str': 20, 'strMax': 20}})
+        for player in (p1,p2):
+            for notice in player.state()['notifications']:
+                player.action('notification.ack',{'notificationId':notice['notificationId']})
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='msedge', headless=True)
             def login(name):
@@ -58,6 +61,10 @@ def main():
                 return page
             pl, other = login('player1'), login('player2')
             popup, other_popup = pl.locator('.effects-popup'), other.locator('.effects-popup')
+            for page in (pl,other):
+                page.mouse.move(1,1)
+                approval=page.locator('.effects-popup').filter(has_text='角色审核')
+                if approval.is_visible():approval.locator('.effects-ok').click()
             expect(popup).to_be_hidden()
             expect(pl.locator('[data-route="1-2"]')).to_have_attribute('data-status', 'open')
             # Pure graph cases use the production module and the actual node sizes.
@@ -82,7 +89,11 @@ def main():
             screen = PACK / 'tests/output/screenshots'
             screen.mkdir(parents=True, exist_ok=True)
             pl.screenshot(path=str(screen / 'persistent-effects.png'))
-            acknowledge()
+            popup.hover()
+            pl.wait_for_timeout(3500)
+            expect(popup).to_be_visible()
+            pl.mouse.move(1,1)
+            expect(popup).to_be_hidden(timeout=6000)
             pl.wait_for_timeout(3000)
             expect(popup).to_be_hidden()
             pl.reload(); pl.locator('.available-actions').wait_for()

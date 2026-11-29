@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-29",
+  "realProviderCalls": 0,
+  "packageFilesModified": false,
+  "backendFilesModified": false,
+  "files": [
+    {
+      "path": "engineering/ai/src/onlinecoc_ai/owner_log.py",
+      "sha256": "7a221cea351d10ce3d9a83a1d667ec53534c556d7de7d47632a9b78ebfee93c6"
+    },
+    {
+      "path": "engineering/ai/src/onlinecoc_ai/access.py",
+      "sha256": "1146caff30a3993a64242b7247a43d29e7688cfef04971c37fb4e039fbddbfe1"
+    },
+    {
+      "path": "engineering/ai/src/onlinecoc_ai/api.py",
+      "sha256": "df385ab765d5274ff48e4990c7f88cb00bddc408e5d1e640bbbca6f99cc497aa"
+    },
+    {
+      "path": "engineering/ai/src/onlinecoc_ai/coordinator.py",
+      "sha256": "74a424ceaf42eac6fb4f517b25ef0f90624eac3556236ce241e85448a0b70c84"
+    },
+    {
+      "path": "engineering/ai/src/onlinecoc_ai/data_queries.py",
+      "sha256": "dd7b58325ee0315d41e8ba5165c84bf2babc59c00e95ef7bf4834d4485cd71f8"
+    },
+    {
+      "path": "engineering/ai/src/onlinecoc_ai/generation.py",
+      "sha256": "b4c694f14cf426ae329519f1931999db3c3ebc5829cb7dba725b2204f96980f0"
+    },
+    {
+      "path": "engineering/ai/src/onlinecoc_ai/known_answers.py",
+      "sha256": "837639d9a401cc4cd508a4c14a361d4c809c8c48b66ad9345e73dee2cf990f6e"
+    },
+    {
+      "path": "engineering/ai/src/onlinecoc_ai/repository.py",
+      "sha256": "7028737983f4fae531855db5d15765cc10f1ffda215a4aa2a9741205c81b4c91"
+    },
+    {
+      "path": "engineering/ai/tests/test_owner_log.py",
+      "sha256": "27e42ce276e6125b887cc1f0f710e345a9f3e42db9262a909d6501826ce4d535"
+    },
+    {
+      "path": "engineering/ai/tests/test_known_runtime.py",
+      "sha256": "e7354b2b0addd3636320f2a5a8a128e91bb3a784b170e16ca0a8c3abd7294825"
+    },
+    {
+      "path": "engineering/ai/web/components/client.js",
+      "sha256": "cfdef89017bc1ab42fca34cd76875d7acffd73d1a93cb1f9bac455eda5cf2950"
+    },
+    {
+      "path": "docs/current/engineering/ai-session-access.md",
+      "sha256": "4499ec9fcb4c7052b9091fa9a9bb0437675a50c5b385ef1729e7d5b91bb5074f"
+    },
+    {
+      "path": "docs/current/engineering/ai-data-query.md",
+      "sha256": "71d84375c7c933cf454a00c9e43fe2c7513ee6c90ffd28c2b5d0bdf55aaa0206"
+    },
+    {
+      "path": "engineering/acceptance/ai-owner-log/README.md",
+      "sha256": "a2f5d8944d52d07797f87bd43f025c9d31d10d32e2a108344e151b2f3fb19b1f"
+    },
+    {
+      "path": "engineering/acceptance/ai-owner-log/targeted.xml",
+      "sha256": "7c76a65d3f1dcde4c9c14928f923a2f73fdf500315dce1b55327663d5d955222"
+    },
+    {
+      "path": "engineering/acceptance/ai-owner-log/regression.xml",
+      "sha256": "bf777eb190e5c880406ed5e95ff10e4ee5413cbaf7bb3952fc647aa5bcc0c0a4"
+    }
+  ],
+  "tests": {
+    "targeted.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "46",
+      "time": "19.713",
+      "timestamp": "2026-11-29T17:14:14.921004+08:00",
+      "hostname": "LAPTOP-BIFSL64A"
+    },
+    "regression.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "832",
+      "time": "528.571",
+      "timestamp": "2026-11-29T17:09:04.785969+08:00",
+      "hostname": "LAPTOP-BIFSL64A"
+    }
+  },
+  "regressionLimit": "Full regression began before final AI-disabled/cancel guard and last pagination/fault cases. Final delta covered by targeted 46 tests."
+}

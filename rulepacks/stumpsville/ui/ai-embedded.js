@@ -29,7 +29,7 @@ export const embeddedAI={
     try{
       const web=globalThis.stumpsvilleWeb;
       const modulePromise=web?Promise.resolve(web.aiModules):import(new URL('ai-ui/pack.js',base).href).catch(error=>({loadError:error}));
-      const capabilities=web?await web.api('api/v1/capabilities'):await fetch(new URL('api/v1/capabilities',base),{credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error(t('ai.offline'));return response.json();});
+      const capabilities=web?await web.api('package/ai',{path:'capabilities',method:'GET'}):await fetch(new URL('api/v1/capabilities',base),{credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error(t('ai.offline'));return response.json();});
       if(!live())return;
       if(!capabilities.ai?.available){root.textContent=t('ai.disabled');if(current.rulingsTarget)current.rulingsTarget.replaceChildren();return;}
       const module=await modulePromise;if(module.loadError)throw module.loadError;

@@ -2498,6 +2498,13 @@ AI 可选限额与用量统计（2026-11-16）：
 | `rulepacks/stumpsville/rules/combat.lua` | 战斗回合、逃跑与共享敌人结算 |
 | `rulepacks/stumpsville/tests/verify_combat_map.py` | 隔离多人战斗与地图缩放浏览器回归 |
 
+| `engineering/ai/src/onlinecoc_ai/owner_log.py` | 本人包事件受限读取、AI补记持久追加及复验 |
+| `engineering/ai/tests/test_owner_log.py` | 本人日志授权、分页、防重、恢复与HTTP/浏览器验收 |
+| `engineering/acceptance/ai-owner-log/README.md` | 本人行动日志与AI补记接口、验收和限制 |
+| `engineering/acceptance/ai-owner-log/targeted.xml` | 本人日志及相关知识/查询专项回归 |
+| `engineering/acceptance/ai-owner-log/regression.xml` | AI模块非UI回归 |
+| `engineering/acceptance/ai-owner-log/files-manifest.json` | 本轮改动与证据摘要 |
+
 ## 施工登记
 
 本表是 Agent 和人员共同使用的占用登记表。所有施工开始前必须先读取本文件，按路径范围检查冲突，登记自己的唯一 ID、使用方式与任务。登记后重新读取确认记录仍在且无冲突，才可开始工作。详细规则见 [施工占用与冲突处理](../../standards/document-maintenance.md#8-施工占用与冲突处理)。

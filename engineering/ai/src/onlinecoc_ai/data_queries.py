@@ -43,6 +43,11 @@ class DataQueryService:
     def __init__(self, host):self.host=host
 
     def execute(self, account, operation, args, *, initiator=None, external=False, player=None, read_scope=None):
+        if operation=='owner_log':
+            require(not external and not initiator and not read_scope,'PERMISSION_DENIED')
+            port=getattr(self.host,'ai_owner_log',None)
+            require(port is not None,'AI_CAPABILITY_UNAVAILABLE')
+            return port.page(account,args)
         from jsonschema import Draft202012Validator
         require(operation in PARAMETERS,'INPUT_INVALID')
         schema=next(t['function']['parameters'] for t in TOOLS if NAMES[t['function']['name']]==operation)

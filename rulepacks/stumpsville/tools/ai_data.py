@@ -164,7 +164,7 @@ class Adapter:
                 records=[room['commands'].get(owner+':'+cid) for cid in receipt.get('commandIds',[])]
                 if records and all(r and r['status']=='committed' for r in records):execution='completed'
             # Sources not recorded by old versions stay missing; no fabricated chat association or KP identity.
-            bundle={'messages':[], 'actions':[request] if request_visible else [], 'rulings':[decision],
+            bundle={'ownerAccountId':owner,'messages':[], 'actions':[request] if request_visible else [], 'rulings':[decision],
                     'executions':[{'status':execution,'result':event.get('result'), 'recordedChanges':event.get('changes',[])}],
                     'links':[], 'coverage':{'status':'partial','reason':'CHAT_LINK_AND_DECIDER_NOT_RECORDED'},
                     'eventId':event['id'],'requestId':event.get('requestId'),'recordedAt':event['time']}

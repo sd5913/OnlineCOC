@@ -151,7 +151,7 @@ def test_player_real_adapter_json_mode_and_http_error_projection(application,htt
     def handler(request):
         body=json.loads(request.content);seen.append(body);messages=body['messages']
         assert 'player' in messages[0]['content'] and 'json' in messages[0]['content'].lower()
-        assert {t['function']['name'] for t in body['tools']}=={'room_search_knowledge','room_read_knowledge'}
+        assert {t['function']['name'] for t in body['tools']}=={'room_search_knowledge','room_read_knowledge','room_read_action_log','room_append_action_log'}
         assert body['response_format']=={'type':'json_object'} and body['thinking']=={'type':'disabled'}
         if http_status==400:return httpx.Response(400,text='SECRET_REMOTE_BODY')
         result=next((json.loads(m['content']) for m in reversed(messages) if m['role']=='tool'),None)

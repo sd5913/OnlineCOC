@@ -126,7 +126,7 @@ FIELD_LABELS = {
     'testimony':'证词','note':'备注','reason':'原因','status':'状态','uses':'剩余用量',
     'slot':'携带槽位','itemIndex':'物品编号','kind':'类别','slots':'占用槽位','damage':'伤害','light':'照明','useDie':'用量骰','maxUses':'用量上限','ticks':'刻度','inventory':'携带物品','title':'标题','value':'数值','count':'数量','known':'已获知'}
 TECHNICAL_FIELDS = frozenset({'id','entityId','instanceId','configurationId','typeRef','revision',
-    'digest','scopeId','navigation','rules','components','sourceGuard','ref','provenance','owner','visibility','lifecycle','index'})
+    'digest','scopeId','navigation','rules','components','sourceGuard','ref','provenance','owner','ownerAccountId','visibility','lifecycle','index'})
 
 
 def format_data(data, limit=4000):
@@ -193,6 +193,10 @@ def render(output, pool):
     selected = sorted((pool[key] for key in output['evidence']), key=lambda v: (v.get('observedAt') or 0, v['ref']['id'], v['facetId']))
     parts = []
     for item in selected:
+        if item['facetId'] in ('ai.owner_event','ai.owner_note'):
+            heading='本人行动日志' if item['facetId']=='ai.owner_event' else 'AI 补记（不是执行回执）'
+            parts.append(heading+' · '+_literal(item['label'])+'\n\n'+format_data(item['data'],limit=5500))
+            continue
         heading = '观察记录' if item['mode'] == 'observed_snapshot' else '持续告知资料'
         data = item['data']
         text = compact_data(data,item['label'])

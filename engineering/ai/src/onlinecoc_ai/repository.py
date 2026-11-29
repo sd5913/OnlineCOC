@@ -124,6 +124,7 @@ class Repository:
             try:
                 yield
                 if self.pending != initial:
+                    self._check_owner_log_append(initial,self.pending)
                     self.verify(self.pending)
                     generation=self.store.generation
                     try:self.store.commit(generation, self.pending)
@@ -145,6 +146,8 @@ class Repository:
 
     def verify(self, state):
         state_bytes(state)
+        from .owner_log import validate_rows
+        validate_rows(state['settings'].get('ownerLog',{}))
         require(set(state) == set(initial(state["scopeId"])) and state["schemaVersion"] == 1, "SCHEMA_UNSUPPORTED")
         sessions = state['settings'].get('sessions', {})
         from .answers import validate_choices
@@ -237,8 +240,15 @@ class Repository:
                     state["contexts"][proposal["contextRef"]] == bundle["context"] and proposal["reportRefs"] == [r["reportId"] for r in bundle["reports"]], "REFERENCE_CONFLICT")
             require(all(state["reports"].get(r["reportId"]) == r for r in bundle["reports"]), "REFERENCE_CONFLICT")
 
-    def commit(self, state):
+    @staticmethod
+    def _check_owner_log_append(prior, state):
+        old=prior['settings'].get('ownerLog',{});new=state['settings'].get('ownerLog',{})
+        require(all(new.get(k)==v for k,v in old.items()),'OWNER_LOG_APPEND_ONLY')
+
+    def commit(self, state, *, _prior_owner_log=None):
         with self.lock:
+            old=self.state()['settings'].get('ownerLog',{}) if _prior_owner_log is None else _prior_owner_log
+            self._check_owner_log_append({'settings':{'ownerLog':old}},state)
             if hasattr(self.read_local,'snapshot'):self.read_local.snapshot=None
             self._read_cache=None
             if self.pending is not None:
@@ -253,11 +263,12 @@ class Repository:
     def update(self, mutation):
         with self.lock:
             state = self.state()
+            prior_log=copy.deepcopy(state['settings'].get('ownerLog',{}))
             result = mutation(state)
             if self.pending is not None:
                 self.pending=state
                 if hasattr(self.read_local,'snapshot'):self.read_local.snapshot=None
-            else:self.commit(state)
+            else:self.commit(state,_prior_owner_log=prior_log)
             return copy.deepcopy(result)
 
     def update_delivery_receipts(self, updates):

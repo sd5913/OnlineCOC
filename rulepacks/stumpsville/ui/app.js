@@ -101,13 +101,19 @@ async function api(path, body, extraHeaders = {}) {
 function toast(message) {
   const element = document.querySelector('#toast');
   element.textContent = message;
-  element.classList.remove('fading');
-  element.style.display = 'block';
-  clearTimeout(toast.timer);clearTimeout(toast.fade);
-  toast.timer = setTimeout(()=>{
-    element.classList.add('fading');
-    toast.fade=setTimeout(()=>element.style.display='none',diceUI.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches?0:280);
-  },3000);
+  function pause(){
+    clearTimeout(toast.timer);clearTimeout(toast.fade);element.classList.remove('fading');
+  }
+  function resume(){
+    pause();
+    toast.timer=setTimeout(()=>{
+      element.classList.add('fading');
+      toast.fade=setTimeout(()=>element.style.display='none',diceUI.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches?0:280);
+    },3000);
+  }
+  element.onmouseenter=pause;element.onmouseleave=resume;
+  element.style.display='block';pause();
+  if(!element.matches(':hover'))resume();
 }
 
 function resultText(result){
@@ -394,6 +400,7 @@ function mapView(locations,current,rosters=false) {
 }
 
 function renderEntry() {
+  ownerNotes=null;
   battlePanel?.remove();battlePanel=null;lastBattle='';
   diceUI.observe(null);effectsUI.observe(null);
   if(webMode){app.innerHTML=empty('连接已断开，请在网页上方退出并重新连接房主。');return;}
@@ -791,15 +798,39 @@ function logEntry(e,index){
   const open=expandedLogs.has(key)?expandedLogs.get(key):index===0;
   return `<details class="log-entry ${waiting?'waiting':''}" data-log="${escape(key)}" ${open?'open':''}><summary><time>${new Date(e.time*1000).toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'})}</time><strong>${escape(e.title)}</strong><span class="tag">${label}</span></summary><div class="log-details">${eventCard(e,true)}<div class="log-actions">${e.receiptId?button(t('ui.m119'),'review',{receiptId:e.receiptId,text:t('log.review',{title:e.title})},'quiet small'):''}${e.receiptId&&['check','inventory','ready'].includes(state.receipts.find(r=>r.id===e.receiptId)?.operation)?button(t('log.share'),'share',{id:e.receiptId},'quiet small'):''}</div></div></details>`;
 }
+let ownerNotes=null;
+function currentNotes(){
+  const scope=JSON.stringify([state.storageScope,state.accountId,state.role]);
+  if(ownerNotes?.scope!==scope)ownerNotes={scope,items:[],before:null,loaded:false,busy:false,error:''};
+  return ownerNotes;
+}
+async function loadOwnerNotes(more=false){
+  const notes=currentNotes();
+  if(notes.busy || (more&&!notes.before))return;
+  notes.busy=true;notes.error='';
+  try{
+    const page=await api('package/ai',{path:'ai/data/owner_log',method:'POST',body:{limit:20,...(more?{before:notes.before}:{})}});
+    if(!Array.isArray(page.items))throw Error('响应格式异常');
+    notes.items=more?notes.items.concat(page.items):page.items;
+    notes.before=page.nextBefore;
+  }catch(error){notes.error='AI 补记暂不可用 · '+(error.code||error.message);}
+  finally{notes.loaded=true;notes.busy=false;if(state&&ownerNotes===notes)updateActivity();}
+}
 function updateActivity(){
   const badge=document.querySelector('[data-log-badge]');if(badge&&state)badge.textContent=unreadEvents()||'';
   const target=document.querySelector('#action-feedback');if(!target||!state)return;
   const events=(state.events||[]).slice().reverse().filter(e=>logFilter==='all'||(logFilter==='pending'?['pending','processing'].includes(e.status):e.result?.checks?.length||e.result?.rolled!==undefined));
-  const fingerprint=JSON.stringify([events,localAction,logFilter,locale()]);
+  const notes=currentNotes(),showNotes=state.role==='player'&&['all','ai'].includes(logFilter);
+  if(showNotes&&!notes.loaded&&!notes.busy)loadOwnerNotes();
+  const fingerprint=JSON.stringify([events,localAction,logFilter,locale(),showNotes&&notes]);
   if(target.dataset.content===fingerprint)return;
   target.dataset.content=fingerprint;
   const top=target.scrollTop;
-  target.innerHTML=`${localAction?.failure?failurePanel(localAction.failure):localAction?`<p class="notice ${localAction.status==='error'?'error':''}">${escape(localAction.text)}</p>`:''}${events.map(logEntry).join('')||empty(t('log.empty'))}`;
+  const rows=(logFilter==='ai'?[]:events).map(e=>({time:e.time,html:logEntry(e)}));
+  if(showNotes)for(const note of notes.items)rows.push({time:note.createdAt,html:`<article class="receipt"><strong>AI 补记</strong> <time>${escape(new Date(note.createdAt*1000).toLocaleString())}</time><p style="white-space:pre-wrap">${escape(note.text)}</p></article>`});
+  rows.sort((a,b)=>b.time-a.time);
+  const controls=showNotes?`<div class="actions">${button('刷新补记','ai-log-refresh',{},'small')}${notes.before?button('更早补记','ai-log-more',{},'small'):''}</div>${notes.error?'<p role="status">'+escape(notes.error)+'</p>':''}`:'';
+  target.innerHTML=`${controls}${localAction?.failure?failurePanel(localAction.failure):localAction?`<p class="notice ${localAction.status==='error'?'error':''}">${escape(localAction.text)}</p>`:''}${rows.map(row=>row.html).join('')||(notes.error&&logFilter==='ai'?'':empty(t('log.empty')))}`;
   target.scrollTop=top;
 }
 document.addEventListener('click',event=>{const summary=event.target.closest('details[data-log]>summary');if(summary){const entry=summary.parentElement;expandedLogs.set(entry.dataset.log,!entry.open);}},true);
@@ -816,7 +847,7 @@ function paneContent(name){
 function notebookPanel(){
   const name=desktop.front==='records'?'records':'clues';
   const expanded=desktop[name].open&&!desktop[name].collapsed;
-  return `<aside class="player-notebook ${expanded?'expanded':''}" aria-label="${t('workspace.notebook')}"><header class="notebook-head" data-notebook-drag><button type="button" class="notebook-grip quiet" aria-label="${t('workspace.drag')}" title="${t('workspace.drag')}">⠿</button>${Object.entries(paneNames()).map(([key,label])=>`<button type="button" data-action="notebook-toggle" data-args="${escape(JSON.stringify({name:key}))}" aria-expanded="${expanded&&key===name}" aria-controls="notebook-body" class="${expanded&&key===name?'primary':''}">${label}${key==='records'?` <b data-log-badge>${unreadEvents()||''}</b>`:''}</button>`).join('')}</header><div id="notebook-body" class="notebook-body pane-${name}" ${expanded?'':'hidden'}>${expanded?(name==='records'?`<header class="column-head"><h2>${t('ui.m009')}</h2>${select(t('log.filter'),'log-filter',[['all',t('log.all')],['pending',t('log.pending')],['checks',t('ui.m051')]],logFilter)}${button(t('chat.read'),'events-read',{},'small')}</header><section id="action-feedback" aria-live="polite"></section>`:paneContent('clues')):''}</div></aside>`;
+  return `<aside class="player-notebook ${expanded?'expanded':''}" aria-label="${t('workspace.notebook')}"><header class="notebook-head" data-notebook-drag><button type="button" class="notebook-grip quiet" aria-label="${t('workspace.drag')}" title="${t('workspace.drag')}">⠿</button>${Object.entries(paneNames()).map(([key,label])=>`<button type="button" data-action="notebook-toggle" data-args="${escape(JSON.stringify({name:key}))}" aria-expanded="${expanded&&key===name}" aria-controls="notebook-body" class="${expanded&&key===name?'primary':''}">${label}${key==='records'?` <b data-log-badge>${unreadEvents()||''}</b>`:''}</button>`).join('')}</header><div id="notebook-body" class="notebook-body pane-${name}" ${expanded?'':'hidden'}>${expanded?(name==='records'?`<header class="column-head"><h2>${t('ui.m009')}</h2>${select(t('log.filter'),'log-filter',[['all',t('log.all')],['ai','AI 补记'],['pending',t('log.pending')],['checks',t('ui.m051')]],logFilter)}${button(t('chat.read'),'events-read',{},'small')}</header><section id="action-feedback" aria-live="polite"></section>`:paneContent('clues')):''}</div></aside>`;
 }
 function workspacePage(){
   const ai=desktop.communication==='ai';
@@ -951,7 +982,7 @@ const actions = {
   },
   'topbar-toggle':()=>{requestAnimationFrame(positionNotebook);const folded=document.body.classList.toggle('topbar-collapsed');localStorage.setItem('sv.desktop.topbar.'+base.pathname+'.'+state.accountId,folded?'1':'0');const b=document.querySelector('.topbar-toggle');b.setAttribute('aria-expanded',String(!folded));b.setAttribute('aria-label',t(folded?'nav.expandTop':'nav.collapseTop'));b.title=t(folded?'nav.expandTop':'nav.collapseTop');b.textContent=folded?t('nav.expandTop')+' ▾':'▴';},
   'communication-tab':({tab})=>communicationTab(tab),
-  'notebook-toggle':({name})=>{if(dirtyForm)return toast(t('status.savefirst'));const was=desktop.front===name&&desktop[name].open&&!desktop[name].collapsed;for(const key of Object.keys(paneNames()))desktop[key].open=false;desktop[name]={open:!was,collapsed:false};desktop.front=name;saveDesktop();renderPage();},
+  'notebook-toggle':({name})=>{if(dirtyForm)return toast(t('status.savefirst'));const was=desktop.front===name&&desktop[name].open&&!desktop[name].collapsed;for(const key of Object.keys(paneNames()))desktop[key].open=false;desktop[name]={open:!was,collapsed:false};if(name==='records'&&!was&&ownerNotes)ownerNotes.loaded=false;desktop.front=name;saveDesktop();renderPage();},
   'chat-channel':({channel})=>chatUI.select(channel),
   'actor-reveal':({id})=>openDialog(t('map.revealTitle'),select(t('map.revealState'),'visible',[['yes',t('map.show')],['no',t('map.hide')]],'yes')+state.characters.map(a=>`<label><input type="checkbox" name="account" value="${escape(a.owner)}" ${state.actorDiscoveries?.[a.owner]?.[id]?'checked':''}>${escape(a.name)} · ${escape(a.owner)}</label>`).join(''),data=>perform('actor.reveal',{id,visible:data.get('visible')==='yes',accounts:data.getAll('account')})),
   'workspace-column':({column})=>{mobileColumn=column;document.querySelector('#scene-desktop').dataset.column=column;document.querySelectorAll('.workspace-tabs button').forEach(b=>b.classList.toggle('primary',JSON.parse(b.dataset.args).column===column));},
@@ -979,6 +1010,8 @@ const actions = {
     },t('scene.execute'),'S18');
     dialog.dataset.sceneAction=id;
   },
+  'ai-log-refresh':()=>loadOwnerNotes(),
+  'ai-log-more':()=>loadOwnerNotes(true),
   'events-read':()=>{markEventsRead();renderPage();},
   'console-tab':({tab})=>{if(dirtyForm)return toast('请先保存当前表单。');location.hash=tab==='control'?'/gm/console':'/gm/rulings';renderPage();},
   'ruling-ai':async args=>{if(dirtyForm&&dirtyForm!=='ruling-form')throw Error(t('status.savefirst'));const result=await perform('ai.review',args);rulingPane='ai';location.hash='/gm/rulings';renderPage();embeddedAI.openSession(result.sessionId);},

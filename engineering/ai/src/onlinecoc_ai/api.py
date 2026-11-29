@@ -29,6 +29,9 @@ class Application:
         validation_repository=SimpleNamespace(state=self.repository.validation_state,read_state=self.repository.validation_state)
         self.host.ai_access_validator = lambda room, context: validate_context(self.host, validation_repository, room, context)
         self.coordinator.application = self
+        from .owner_log import OwnerLog
+        self.owner_log = OwnerLog(self)
+        self.host.ai_owner_log = self.owner_log
         def migrate(state):
             for session in state['settings'].get('sessions', {}).values():
                 session.setdefault('accessLevel', 'administrator' if self.host.state()['members'].get(session['owner'], {}).get('role') == 'kp' else 'player')
