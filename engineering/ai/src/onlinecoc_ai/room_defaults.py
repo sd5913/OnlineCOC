@@ -1,5 +1,6 @@
 """Explicit new-room initialization; ordinary startup never calls this operation."""
 import copy
+import os
 
 from .access import DEFAULT_POLICY
 from .errors import require
@@ -32,9 +33,12 @@ def initialize(app, account, args):
         if selected is not None:
             require(selected in profiles, 'PROFILE_NOT_FOUND')
             require(profiles[selected]['enabled'], 'PROFILE_DISABLED')
+        elif os.getenv("ONLINECOC_WIN64_PUBLIC_TRIAL") == "1" and "onlinecoc-trial" in enabled:
+            selected = "onlinecoc-trial"
         elif len(enabled) == 1:selected = enabled[0]
+        share_private = not (selected == "onlinecoc-trial" and os.getenv("ONLINECOC_WIN64_PUBLIC_TRIAL") == "1")
         target = {**copy.deepcopy(current), 'enabled': selected is not None, 'profileId': selected,
-            'externalSources': {'public': True, 'private': True, 'kp': True}}
+            'externalSources': {'public': True, 'private': share_private, 'kp': share_private}}
         policy = {**DEFAULT_POLICY, 'allowPlayerChat': True, 'principal': account}
         marker = {'scopeId': args['scopeId'], 'initializedBy': account, 'initializedAt': app.host.clock(),
             'serviceStatus': 'ready' if selected else 'profile_selection_required' if enabled else 'profile_unavailable'}

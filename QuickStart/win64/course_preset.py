@@ -27,6 +27,7 @@ def prepare(project_root, data_dir):
     os.environ["ONLINECOC_TRIAL_URL"] = settings["directory"].rstrip("/") + "/ai-trial/v1"
     os.environ["ONLINECOC_TRIAL_CA"] = str(public.with_name("trial-ca.pem"))
 
+    os.environ["ONLINECOC_WIN64_PUBLIC_TRIAL"] = "1"
     data = Path(data_dir).resolve()
     data.mkdir(parents=True, exist_ok=True)
     config = data / "ai-providers.json"
@@ -41,12 +42,12 @@ def prepare(project_root, data_dir):
         elif trial.ID not in load_profiles(config):
             save_profile(trial.profile(), config, expected_revision=0)
     class PackageVault(Vault):
+        public_trial = True
+
         def get(self, reference):
-            from onlinecoc_ai.errors import require
-            value = super().get(reference)
             if reference == trial.REFERENCE:
-                require(bool(value), "CREDENTIAL_MISSING")
-            return value
+                return "onlinecoc-public-win64-preview"
+            return super().get(reference)
 
     return config, PackageVault(data / "private/credentials.json")
 

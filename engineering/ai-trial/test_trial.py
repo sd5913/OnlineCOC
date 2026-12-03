@@ -11,13 +11,40 @@ import httpx
 
 from ledger import Denied, Ledger, PROJECT_LIMIT, RESERVE, fingerprint
 from server import create_app, MODEL
+from ledger import PUBLIC_CLIENT, TRIAL_END
+from unittest.mock import patch
 
 
 class TrialTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
+        clock = patch("ledger.time.time", return_value=TRIAL_END - 86400)
+        self.clock = clock.start()
+        self.addCleanup(clock.stop)
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.ledger=Ledger(Path(tmp.name)/"usage.db")
+
+    async def test_public_campaign_cutoffs_reject_before_upstream(self):
+        def unexpected(request):
+            self.fail("Closed campaign contacted upstream")
+        app = create_app(self.ledger, "fixture", httpx.MockTransport(unexpected))
+        key = fingerprint(PUBLIC_CLIENT)
+        headers = {"Authorization": "Bearer " + PUBLIC_CLIENT, "Idempotency-Key": str(uuid.uuid4())}
+        body = {"model": MODEL, "messages": [{"role": "user", "content": "test"}], "max_tokens": 32}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://local") as client:
+            self.assertTrue((await client.post("/v1/quota", headers=headers)).json()["available"])
+            for deadline in [True, False]:
+                if deadline:
+                    self.clock.return_value = TRIAL_END
+                else:
+                    self.clock.return_value = TRIAL_END - 1
+                    self.ledger.begin(key, "seed", "body")
+                    with self.ledger.tx() as db:
+                        db.execute("UPDATE calls SET cost=?, state='completed'", (PROJECT_LIMIT,))
+                self.assertEqual((await client.get("/v1/status")).json(), {"available": False})
+                self.assertEqual((await client.post("/v1/quota", headers=headers)).json(), {"available": False})
+                self.assertEqual((await client.post("/v1/chat/completions", headers=headers, json=body)).status_code, 402)
+                self.assertFalse(Ledger(self.ledger.path).service_available())
 
     def test_parallel_last_project_reservation_and_restart(self):
         keys=[fingerprint(self.ledger.issue(PROJECT_LIMIT,7)) for _ in range(8)]

@@ -22,11 +22,11 @@ OnlineCOC 想把线下跑团中共同想象、临场裁定的体验带到线上�
 <details>
 <summary>展开 Windows 下载、首次开局步骤与演示视频</summary>
 
-以下以 **《树桩镇》配置包**为例。房主需要 Windows 10/11 x64。一台电脑、两个浏览器标签页即可分别体验主持和玩家视角。体验包内含离线安装所需的运行环境。[版本说明](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.4)
+以下以 **《树桩镇》配置包**为例。房主需要 Windows 10/11 x64。一台电脑、两个浏览器标签页即可分别体验主持和玩家视角。体验包内含离线安装所需的运行环境。[版本说明](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.5)
 
 **启动示例**
 
-1. 下载 [Win64 体验包 ZIP](https://github.com/sd5913/OnlineCOC/releases/download/v0.1.0-preview.4/OnlineCOC-Win64-v0.1.0-preview.4.zip)。
+1. 下载 [Win64 体验包 ZIP](https://github.com/sd5913/OnlineCOC/releases/download/v0.1.0-preview.5/OnlineCOC-Win64-v0.1.0-preview.5.zip)。
 2. 将整个 ZIP 解压至较短的可写路径，如 `D:\Games`。
 3. 双击 `OnlineCOC-preview\Start.cmd`。离线环境就绪后会直接打开树桩镇房主面板。
 
@@ -65,17 +65,15 @@ OnlineCOC 想把线下跑团中共同想象、临场裁定的体验带到线上�
 - **同一局域网。** 朋友通过房主局域网面板显示的玩家访问地址入座。[局域网设置](rulepacks/stumpsville/docs/current/usage.md)
 - **异地游玩。** 房主需要平台发布授权和可信 HTTPS。玩家使用加入网址和房间代号进房。[网页开房指南](rulepacks/stumpsville/docs/current/web.md)
 
-**启用房间 AI（可选）**
+**房间 AI**
 
-1. 双击解压目录的 `Tools.cmd`。
-2. 选择「AI 设置」。
-3. 保存**项目试用码**或**个人 DeepSeek API Key**。试用连接配置已内置。使用个人密钥时，可在 [DeepSeek 密钥管理页](https://platform.deepseek.com/api_keys)登录或注册后创建。
-4. 使用试用码时，点击「检查可用性」，查看服务器和额度状态。
-5. 在房主面板勾选「加载 AI 助手」后开房。
-6. 在 KP 的房间 AI 设置中选择 `onlinecoc-trial`（试用）或 `deepseek-main`（个人密钥）。
-7. 保存房间 AI 开关和资料外发范围。
+Win64 新房间默认选用项目 AI 试用（`onlinecoc-trial`）。打开房间 AI 助手即可发送消息，无需试用码、DeepSeek 账号或密钥。新房间默认只允许外发公开资料，私密资料和主持人资料由 KP 授权。
 
-检查试用状态免费。额度用完后，玩家仍可继续游玩、掷骰和保存笔记。使用个人密钥时，费用由房主的 DeepSeek 账户承担。[房间 AI 指南](rulepacks/stumpsville/docs/current/integrations.md)
+项目试用最迟于**北京时间 2027 年 2 月 3 日 00:00** 关闭。若**项目共用的 30 元预算**先不足以支持下一次调用，试用将提前关闭。关闭后仍可继续跑团。
+
+- **已有房间**可在 KP 的房间 AI 设置中选择 `onlinecoc-trial` 并保存。
+- **检查可用性**可打开 `Tools.cmd` →「AI 设置」，查看服务器和额度状态。
+- **使用个人账户**可在「AI 设置」保存自己的 Key，再在房间选择 `deepseek-main`，费用由个人账户承担。[创建 DeepSeek 密钥](https://platform.deepseek.com/api_keys) · [房间 AI 指南](rulepacks/stumpsville/docs/current/integrations.md)
 
 **宣传片 · 33 秒**
 

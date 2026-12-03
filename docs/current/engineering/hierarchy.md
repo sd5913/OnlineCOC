@@ -310,11 +310,11 @@
 | `engineering/desktop/tests/test_desktop.py` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `engineering/desktop/verify_environment.py` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `launcher-config.json` | Windows 安装/启动工具、配置、测试或更新问题文档 |
-| `QuickStart/win64/course_preset.py`、`course-key.html`、`course-key.js` | Win64 私有凭据预设与双语试用码、个人密钥设置页 |
+| `QuickStart/win64/course_preset.py`、`course-key.html`、`course-key.js` | Win64 内置项目试用预设与双语状态、个人密钥设置页 |
 | `QuickStart/win64/Start.cmd` | 体验包本机开房入口 |
 | `QuickStart/win64/Tools.cmd` | 体验包工具入口 |
 | `QuickStart/win64/launcher.py` | 体验包工具菜单与进程启动 |
-| `QuickStart/win64/build.py` | 从校验过的 preview.3 和公开试用连接包构建 preview.4 |
+| `QuickStart/win64/build.py` | 从校验过的 preview.4 构建默认免码试用的 preview.5 |
 | `QuickStart/win64/README.txt` | 体验包双语开局说明 |
 | `QuickStart/启动OnlineCOC.exe` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `QuickStart/安装依赖.exe` | Windows 安装/启动工具、配置、测试或更新问题文档 |

@@ -2,6 +2,10 @@
 
 [User guide](README.md) · [Development process](PROCESS.md) · [Issue register](docs/plans/Issues/README.md)
 
+## 3 December 2026 · Windows x64 v0.1.0-preview.5
+
+- New Stumpsville rooms open with project AI enabled. Hosts can use the trial immediately or select their own DeepSeek account. The shared trial closes when its budget is insufficient or at 00:00 UTC+8 on 3 February 2027. [Windows preview](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.5)
+
 ## 3 December 2026 · Windows x64 v0.1.0-preview.4
 
 - The Windows host can save a project trial code or a personal DeepSeek key in **Tools → AI settings**. The trial address and public certificate ship in the ZIP. Credentials are encrypted on the host computer.

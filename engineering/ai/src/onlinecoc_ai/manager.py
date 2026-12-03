@@ -57,6 +57,7 @@ class Manager:
     def profiles(self):
         profiles = load_profiles(self.config)
         return {'profiles': [{**p, 'credentialStatus': 'saved' if self.vault.has(p['credentialRef']) else 'environment' if self._environment(p) else 'missing'} for p in profiles.values()],
+                'publicTrial': getattr(self.vault, 'public_trial', False),
                 'credentialStorage': 'windows-dpapi' if os.name == 'nt' else 'environment-only', 'configPath': str(self.config)}
 
     def _environment(self, profile):

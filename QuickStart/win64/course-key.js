@@ -26,15 +26,6 @@ function flags(value) {
         + '　额度 / Quota · ' + label(value.quotaAvailable);
 }
 
-byId('trial').onsubmit = e => {
-    e.preventDefault();
-    run(async () => {
-        const code = byId('code').value.trim();
-        byId('code').value = '';
-        flags(await request('trial/setup', {code}));
-        status.textContent = '试用码已保存 / Trial code saved';
-    });
-};
 byId('check').onclick = () => run(async () => { flags(await request('trial/status')); status.textContent = ''; });
 byId('owner').onsubmit = e => {
     e.preventDefault();
@@ -56,4 +47,5 @@ await run(async () => {
     if (token) await request('unlock', {key: token});
     csrf = (await request('session')).csrf;
     ready = true;
+    flags(await request('trial/status'));
 });

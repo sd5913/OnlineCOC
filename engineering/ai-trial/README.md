@@ -1,6 +1,10 @@
 # 项目 AI 试用服务
 
-房主用试用码调用 DeepSeek。房间继续执行既有的资料外发授权和 KP 审批。房主接入步骤见[房间 AI 模块](../ai/README.md#项目-ai-试用)。
+Win64 preview.5 使用公开的客户端标识直接请求试用，源码版及旧体验包仍可使用已签发的试用码。房间继续执行既有的资料外发授权和 KP 审批。房主接入步骤见[房间 AI 模块](../ai/README.md#项目-ai-试用)。
+
+## 全项目试用期限
+
+2026-12-03 至 2027-02-03 00:00（UTC+8）。截止时间由服务器时钟和固定日期决定，覆盖公开入口和已有试用码。所有入口共用原有账本和累计 30 元预算。到期或项目余额不足下一次预留时，服务器停止放行新的模型调用，状态接口继续返回可用性。公开客户端共用一个项目身份，最多四个在途请求；个人试用码仍限制一个在途请求。
 
 ## 费用如何计算
 
@@ -40,7 +44,7 @@ sudo ./venv/bin/python -B admin.py revoke "$CODE_FINGERPRINT"
 
 | 公网接口 | 房主可见结果 |
 | --- | --- |
-| `GET /ai-trial/v1/status` | 服务进程可访问账本并已加载凭据时返回 `{"available":true}`。 |
+| `GET /ai-trial/v1/status` | 服务已加载凭据，且在活动期限内并有足够项目预算预留时返回 `{"available":true}`。 |
 | `POST /ai-trial/v1/quota` | Bearer 试用码当前能否预留下一笔调用，只返回 `available`。两个检查均无上游推理费用。 |
 | `POST /ai-trial/v1/chat/completions` | 携带 Bearer 试用码及 UUID 格式的 `Idempotency-Key`。仅允许固定模型和非流式请求。 |
 

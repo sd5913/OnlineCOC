@@ -48,9 +48,7 @@ def create_app(ledger, secret, transport=None):
 
     @app.get("/v1/status")
     def status():
-        with ledger.tx() as db:
-            db.execute("SELECT 1 FROM codes LIMIT 1").fetchone()
-        return {"available":bool(secret)}
+        return {"available": bool(secret) and ledger.service_available()}
 
     @app.post("/v1/quota")
     def quota(request:Request):

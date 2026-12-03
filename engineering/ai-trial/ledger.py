@@ -5,8 +5,12 @@ import secrets
 import sqlite3
 import time
 from contextlib import contextmanager
+from datetime import datetime
 
 PROJECT_LIMIT = 30_000_000
+# Fixed campaign deadline. Service restarts and client installs never extend it.
+TRIAL_END = int(datetime.fromisoformat("2027-02-03T00:00:00+08:00").timestamp())
+PUBLIC_CLIENT = "onlinecoc-public-win64-preview"  # Public identifier, not a secret.
 OUTPUT_LIMIT = 8192
 # Full documented model context at peak cache-miss price plus maximum completion.
 # This conservative bound also covers server-side tool serialization overhead.
@@ -33,6 +37,14 @@ class Ledger:
                 cost INTEGER NOT NULL, input INTEGER, output INTEGER, hit INTEGER, updated INTEGER NOT NULL,
                 reply TEXT, PRIMARY KEY(code,id))""")
 
+            db.execute("INSERT OR IGNORE INTO codes VALUES (?,?,?,1)",
+                       (fingerprint(PUBLIC_CLIENT), PROJECT_LIMIT, TRIAL_END))
+
+    def service_available(self):
+        with self.tx() as db:
+            used = db.execute("SELECT coalesce(sum(cost),0) FROM calls").fetchone()[0]
+            return time.time() < TRIAL_END and used + RESERVE <= PROJECT_LIMIT
+
     @contextmanager
     def tx(self):
         db = sqlite3.connect(self.path, timeout=5)
@@ -53,12 +65,14 @@ class Ledger:
         return code
 
     def eligible(self, db, key):
+        if time.time() >= TRIAL_END:
+            return None
         return db.execute("SELECT cap FROM codes WHERE id=? AND active=1 AND expires>?",(key,int(time.time()))).fetchone()
 
     def room(self, db, key, cap):
         row=db.execute("""SELECT coalesce(sum(cost),0),coalesce(sum(CASE WHEN code=? THEN cost ELSE 0 END),0),
             count(CASE WHEN code=? AND state='pending' THEN 1 END) FROM calls""",(key,key)).fetchone()
-        return row[0]+RESERVE <= PROJECT_LIMIT and row[1]+RESERVE <= cap and row[2]==0
+        return row[0]+RESERVE <= PROJECT_LIMIT and row[1]+RESERVE <= cap and row[2] < (4 if key == fingerprint(PUBLIC_CLIENT) else 1)
 
     def available(self, key):
         with self.tx() as db:
@@ -68,6 +82,7 @@ class Ledger:
     def begin(self,key,identifier,digest):
         with self.tx() as db:
             row=self.eligible(db,key)
+            if time.time() >= TRIAL_END: raise Denied(402)
             if not row: raise Denied(403)
             old=db.execute("SELECT * FROM calls WHERE code=? AND id=?",(key,identifier)).fetchone()
             if old:

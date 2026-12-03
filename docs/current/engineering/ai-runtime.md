@@ -9,7 +9,7 @@
 
 ## 项目试用与自配服务商
 
-源码房主可选择 `onlinecoc-trial`，在本机管理器检查服务器与额度可用性。房间继续按 KP 选择的范围外发。自配 `deepseek-main` 可独立选择。见[房主步骤](../../../engineering/ai/README.md#项目-ai-试用)和[服务端限额与验收](../../../engineering/ai-trial/README.md)。
+Win64 preview.5 新房间默认启用免码项目试用，初始仅外发公开资料；已有设置沿用。试用截止和预算见[服务说明](../../../engineering/ai-trial/README.md)。源码房主可选择 `onlinecoc-trial`，在本机管理器检查服务器与额度可用性。房间继续按 KP 选择的范围外发。自配 `deepseek-main` 可独立选择。见[房主步骤](../../../engineering/ai/README.md#项目-ai-试用)和[服务端限额与验收](../../../engineering/ai-trial/README.md)。
 
 ## 当前阶段
 

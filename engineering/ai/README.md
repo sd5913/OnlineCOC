@@ -14,7 +14,7 @@
 
 ### 项目 AI 试用
 
-以下步骤适用于当前源码版。Win64 preview.4 已内置试用地址和 CA，从体验包的 `Tools.cmd` →「AI 设置」保存试用码或个人 Key 即可。
+以下步骤适用于当前源码版。Win64 preview.5 内置试用连接，新房间默认免码使用，个人 Key 可另行选择。见[体验包说明](../../README.zh-CN.md#room-ai)。
 
 1. 向管理员领取个人试用码和房主连接包。此电脑已有项目公网联机连接配置时，可直接使用该配置。
 2. 新房主将连接包中的 `connection.json`、`trial-ca.pem` 解压到 `%LOCALAPPDATA%\OnlineCOC\AI\trial\`。这两个文件只提供公开地址和证书。也可通过 `ONLINECOC_TRIAL_URL` 与 `ONLINECOC_TRIAL_CA` 指定 HTTPS 基址和 CA 文件。

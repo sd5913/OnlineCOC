@@ -22,11 +22,11 @@ The game interface and host backend are separate. Development currently focuses 
 <details>
 <summary>Expand for the Windows download, first-session walkthrough and videos</summary>
 
-This example uses the **Stumpsville** rulepack. The host needs Windows 10/11 x64. One computer with two browser tabs is enough to try the GM and player roles. The preview includes the runtime for offline installation. [Release notes](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.4)
+This example uses the **Stumpsville** rulepack. The host needs Windows 10/11 x64. One computer with two browser tabs is enough to try the GM and player roles. The preview includes the runtime for offline installation. [Release notes](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.5)
 
 **Launch the example**
 
-1. Download the [Win64 preview ZIP](https://github.com/sd5913/OnlineCOC/releases/download/v0.1.0-preview.4/OnlineCOC-Win64-v0.1.0-preview.4.zip).
+1. Download the [Win64 preview ZIP](https://github.com/sd5913/OnlineCOC/releases/download/v0.1.0-preview.5/OnlineCOC-Win64-v0.1.0-preview.5.zip).
 2. Extract the entire ZIP to a short, writable path such as `D:\Games`.
 3. Double-click `OnlineCOC-preview\Start.cmd`. The Stumpsville host panel opens after offline setup.
 
@@ -65,17 +65,15 @@ Double-click `Tools.cmd` in the preview folder for multiplayer, AI settings or t
 - **Same LAN.** Friends join using the player address shown on the host's LAN panel. [LAN setup](rulepacks/stumpsville/docs/current/usage.md)
 - **Remote play.** The host needs publishing authorization and trusted HTTPS. Players join with a URL and room code. [Web hosting guide](rulepacks/stumpsville/docs/current/web.md)
 
-**Enable room AI (optional)**
+**Room AI**
 
-1. Open `Tools.cmd` in the extracted folder.
-2. Choose **AI settings**.
-3. Save a **project trial code** or a **personal DeepSeek API key**. The trial connection is built in. For a personal key, [sign in to DeepSeek and create a key](https://platform.deepseek.com/api_keys).
-4. For a trial code, click **Check availability** to see whether the server and quota are available.
-5. In the host panel, select **加载 AI 助手** before starting the room.
-6. In the GM’s room AI settings, choose `onlinecoc-trial` for the trial or `deepseek-main` for your own key.
-7. Save the room’s AI and data-sharing settings.
+New Win64 rooms start with the project AI trial (`onlinecoc-trial`) selected. Open the room’s AI assistant and send a message. No trial code, DeepSeek account or key is needed. New rooms share public room data by default. The GM controls access to private and GM-only material.
 
-Availability checks are free. If the trial quota runs out, players can keep playing, rolling dice and saving notes. Personal-key calls use the host’s DeepSeek account. [Room AI guide](rulepacks/stumpsville/docs/current/integrations.md)
+The shared trial closes **3 February 2027 at 00:00 (UTC+8)** or when the **CNY 30 project budget** can no longer cover the next request, whichever comes first. Players can keep playing after it closes.
+
+- **Existing room:** select `onlinecoc-trial` in the GM’s room AI settings and save.
+- **Check availability:** open `Tools.cmd` → **AI settings** to see the server and quota status.
+- **Use a personal account:** save your own key in **AI settings**, then select `deepseek-main` in the room. Personal-key calls use your DeepSeek account. [Create a DeepSeek key](https://platform.deepseek.com/api_keys) · [Room AI guide](rulepacks/stumpsville/docs/current/integrations.md)
 
 **Trailer · 33 seconds**
 

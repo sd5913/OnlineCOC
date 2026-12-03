@@ -6,7 +6,7 @@ from tkinter import ttk, messagebox
 ROOT=Path(__file__).resolve().parents[1]
 PYTHON=ROOT/'engineering/.venv/Scripts/python.exe'
 def command(action):
-    if action=='Local':return [str(PYTHON),'-B',str(ROOT/'package/game_panel.py'),'--mode','local','--no-ai','--data-dir',str(ROOT/'userdata/rooms')]
+    if action=='Local':return [str(PYTHON),'-B',str(ROOT/'package/game_panel.py'),'--mode','local','--ai','--data-dir',str(ROOT/'userdata/rooms')]
     if action=='AI':return [str(PYTHON),'-B',str(ROOT/'integrations/ai/course_ai_panel.py'),'--project-root',str(ROOT),'--data-dir',str(ROOT/'userdata/ai'),'--port','8776','--room-url','http://127.0.0.1:8899']
     if action=='Network':return [str(PYTHON),'-B',str(ROOT/'package/network_panel.py')]
     if action=='Basic':return [str(ROOT/'QuickStart/启动OnlineCOC.exe')]
