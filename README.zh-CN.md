@@ -64,7 +64,15 @@ OnlineCOC 想把线下跑团中共同想象、临场裁定的体验带到线上�
 
 - **同一局域网。** 朋友通过房主局域网面板显示的玩家访问地址入座。[局域网设置](rulepacks/stumpsville/docs/current/usage.md)
 - **异地游玩。** 房主需要平台发布授权和可信 HTTPS。玩家使用加入网址和房间代号进房。[网页开房指南](rulepacks/stumpsville/docs/current/web.md)
-- **房间 AI。** 体验包预设 DeepSeek，使用房主自己的 API Key；允许外发的房间资料由主持决定。[房间 AI 指南](rulepacks/stumpsville/docs/current/integrations.md)
+
+**启用房间 AI（可选）**。当前 Win64 体验包支持 DeepSeek。房主需要自行配置密钥，主持人决定可发送哪些房间资料。[房间 AI 指南](rulepacks/stumpsville/docs/current/integrations.md)
+
+1. 注册 DeepSeek 账号，已有账号可直接登录。
+2. 在 [DeepSeek 密钥管理页](https://platform.deepseek.com/api_keys)创建自己的 API Key。
+3. 在解压后的体验包目录打开 `Tools.cmd`。
+4. 选择「AI 设置」。
+5. 在房主电脑上使用 DeepSeek 预设保存密钥。
+6. 在房主面板为该房间启用 AI。
 
 **宣传片 · 33 秒**
 

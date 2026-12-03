@@ -64,7 +64,15 @@ Double-click `Tools.cmd` in the preview folder for multiplayer, AI settings or t
 
 - **Same LAN.** Friends join using the player address shown on the host's LAN panel. [LAN setup](rulepacks/stumpsville/docs/current/usage.md)
 - **Remote play.** The host needs publishing authorization and trusted HTTPS. Players join with a URL and room code. [Web hosting guide](rulepacks/stumpsville/docs/current/web.md)
-- **Room AI.** The preview's AI settings use a DeepSeek preset and the host's own API key. The GM controls which room data may be shared. [Room AI guide](rulepacks/stumpsville/docs/current/integrations.md)
+
+**Enable room AI (optional).** The Win64 preview supports DeepSeek. The host supplies their own key, and the GM chooses which room data to share. [Room AI guide](rulepacks/stumpsville/docs/current/integrations.md)
+
+1. Register for a DeepSeek account or sign in to your existing account.
+2. Create a personal API key on the [DeepSeek API Keys page](https://platform.deepseek.com/api_keys).
+3. Open `Tools.cmd` in the extracted preview folder.
+4. Select **AI settings**.
+5. Save your key on the host computer using the DeepSeek preset.
+6. Enable AI for the room in the host panel.
 
 **Trailer · 33 seconds**
 
