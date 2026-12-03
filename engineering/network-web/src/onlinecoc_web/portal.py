@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import asyncio
 import re
+import os
 import secrets
 import time
 from pathlib import Path
 
-from aiohttp import web
+from aiohttp import ClientError, ClientSession, ClientTimeout, web
 from argon2.exceptions import VerificationError
 
 from onlinecoc_p2p.common import Fault, MAX_REQUEST, RateLimit, canonical, digest, require, token
@@ -28,10 +29,15 @@ class WebDirectory(Directory):
         self.auth_rate = RateLimit(12, 300)
         self.web_rate = RateLimit(600)
         self.web_task = None
+        self.trial_rate = RateLimit(120)
 
     @web.middleware
     async def boundary(self, request, handler):
         try:
+            if request.path.startswith("/ai-trial/v1/") and os.getenv("ONLINECOC_TRIAL_PROXY")=="1":
+                self.trial_rate.check(request.remote or "unknown")
+                require(not request.headers.get("Origin"), "ORIGIN_DENIED", 403)
+                return await handler(request)
             self.web_rate.check(request.remote or "unknown")
             await self.cleanup_rooms()
             origin = request.headers.get("Origin")
@@ -60,6 +66,9 @@ class WebDirectory(Directory):
 
     def app(self):
         app = super().app()
+        if os.getenv("ONLINECOC_TRIAL_PROXY")=="1":
+            for method, suffix in (("GET","status"),("POST","quota"),("POST","chat/completions")):
+                app.router.add_route(method,"/ai-trial/v1/"+suffix,self.trial_forward)
         routes = [
             ("POST", "auth/{action}", self.account), ("GET", "me", self.me),
             ("GET", "rooms", self.mine), ("POST", "join", self.join_room),
@@ -81,6 +90,24 @@ class WebDirectory(Directory):
         app.on_startup.append(self.web_start)
         app.on_cleanup.append(self.web_close)
         return app
+
+    async def trial_forward(self, request):
+        # Routes above are literal and the loopback destination cannot be chosen by clients.
+        path=request.path.removeprefix("/ai-trial")
+        data=bytearray()
+        async for chunk in request.content.iter_chunked(8192):
+            require(len(data)+len(chunk)<=512*1024, "LIMIT_EXCEEDED", 413)
+            data.extend(chunk)
+        headers={k:request.headers[k] for k in ("Authorization","Idempotency-Key") if k in request.headers}
+        headers["Content-Type"]="application/json"
+        try:
+            async with ClientSession(timeout=ClientTimeout(total=98),trust_env=False) as client:
+                async with client.request(request.method,"http://127.0.0.1:8443"+path,headers=headers,data=data,
+                                          allow_redirects=False) as upstream:
+                    return web.Response(body=await upstream.read(),status=upstream.status,
+                                        content_type="application/json",headers={"Cache-Control":"no-store"})
+        except (ClientError,asyncio.TimeoutError):
+            return web.json_response({"available":False},status=503,headers={"Cache-Control":"no-store"})
 
     async def page(self, request):
         return web.Response(text=(ASSETS / "index.html").read_text(encoding="utf-8"), content_type="text/html")

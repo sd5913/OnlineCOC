@@ -46,8 +46,8 @@ class VerifiedBackend(httpcore.AsyncNetworkBackend):
 
 
 class VerifiedTransport(httpx.AsyncHTTPTransport):
-    def __init__(self, allow_private=False):
-        super().__init__(trust_env=False, retries=0,
+    def __init__(self, allow_private=False, *, verify=True):
+        super().__init__(verify=verify,trust_env=False, retries=0,
                          limits=httpx.Limits(max_connections=4, max_keepalive_connections=2))
         # Small pinned integration point: HTTPX 0.28.1 / HTTPCore 1.0.9.
         # No connection exists yet. Other HTTPX handling stays unchanged.

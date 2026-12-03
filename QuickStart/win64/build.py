@@ -1,38 +1,56 @@
-"""Build preview.3 from the published preview.2 ZIP and the launcher files beside this script."""
+"""Build the Win64 trial preview from verified public inputs and this checkout."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-BASE_SHA256 = "bf6a91acd0699a8e086a4dee6f60f0427c9b4e00f144c524e4b19168cc05d7a0"
 ROOT = "OnlineCOC-preview/"
-VERSION = "v0.1.0-preview.3"
+VERSION = "v0.1.0-preview.4"
+BASE_SHA256 = "92db163718d9e9dde0e6516905dee01652d09bff319af930b27e482f5e8a37f6"
+CONNECTION_SHA256 = "3a61f741b34f8866a18a7e4706cccc21d207a939c23f116855e78d49da2cab84"
 
 
-def build(base, output):
-    if hashlib.sha256(base.read_bytes()).hexdigest() != BASE_SHA256:
-        raise ValueError("Expected the official v0.1.0-preview.2 ZIP")
-    source = Path(__file__).resolve().parent
+def checked(path, expected):
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+            raise ValueError("Unexpected release input: " + path.name)
+
+
+def build(base, connection, output):
+    checked(base, BASE_SHA256)
+    checked(connection, CONNECTION_SHA256)
+    here = Path(__file__).resolve().parent
+    repo = here.parents[1]
+    overrides = {"README.txt": (here / "README.txt").read_bytes()}
+    for name in ("course_preset.py", "course-key.js", "course-key.html"):
+        overrides["integrations/ai/" + name] = (here / name).read_bytes()
+    with ZipFile(connection) as public:
+        if set(public.namelist()) != {"connection.json", "trial-ca.pem"}:
+            raise ValueError("Unexpected invitation contents")
+        for name in public.namelist():
+            overrides["integrations/ai/" + name] = public.read(name)
     with ZipFile(base) as old, ZipFile(output, "x", ZIP_DEFLATED) as new:
         manifest = json.loads(old.read(ROOT + "MANIFEST.sha256.json"))
-        names = set(manifest["files"]) | {"Tools.cmd"}
-        for name in sorted(names):
-            if name in {"Start.cmd", "Tools.cmd", "README.txt", "package/launcher.py"}:
-                data = (source / Path(name).name).read_bytes()
-            else:
-                data = old.read(ROOT + name)
-                if name in {"PREVIEW.txt", "package/start.ps1"}:
-                    data = data.replace(b"v0.1.0-preview.2", VERSION.encode())
+        for name in manifest["files"]:
+            if name.startswith(("engineering/ai/src/", "engineering/ai/web/")):
+                overrides[name] = (repo / name).read_bytes()
+        for module in ("owner_log", "trial"):
+            name = f"engineering/ai/src/onlinecoc_ai/{module}.py"
+            overrides[name] = (repo / name).read_bytes()
+        for name in ("PREVIEW.txt", "package/start.ps1"):
+            overrides[name] = old.read(ROOT + name).replace(b"v0.1.0-preview.3", VERSION.encode())
+        for name in sorted(set(manifest["files"]) | set(overrides)):
+            data = overrides[name] if name in overrides else old.read(ROOT + name)
             new.writestr(ROOT + name, data)
             manifest["files"][name] = hashlib.sha256(data).hexdigest()
-        manifest.update(version=VERSION, launcherSourceTag=VERSION)
+        manifest.update(version=VERSION, baseRelease="v0.1.0-preview.3", aiSourceTag=VERSION)
         new.writestr(ROOT + "MANIFEST.sha256.json", json.dumps(manifest, indent=2))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("base", type=Path)
-    parser.add_argument("output", type=Path)
+    for argument in ("base", "connection", "output"):
+        parser.add_argument(argument, type=Path)
     args = parser.parse_args()
-    build(args.base, args.output)
+    build(args.base, args.connection, args.output)

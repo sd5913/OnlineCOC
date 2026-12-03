@@ -31,6 +31,33 @@
         "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
         "verifiedAt": "2026-11-19"
       }
+    },
+    {
+      "schemaVersion": 1,
+      "profileId": "onlinecoc-trial",
+      "revision": 1,
+      "adapter": "compatible-chat",
+      "baseUrl": "https://trial.onlinecoc.invalid/v1",
+      "model": "deepseek-flash",
+      "credentialRef": "env:ONLINECOC_TRIAL_CODE",
+      "request": {
+        "connectTimeoutMs": 10000,
+        "totalTimeoutMs": 120000,
+        "maxOutputTokens": 8192,
+        "thinking": "disabled",
+        "contextWindowTokens": 1048576
+      },
+      "limits": {
+        "maxConcurrentPerRoom": 1,
+        "maxQueuedPerRoom": 5,
+        "maxToolRounds": 12,
+        "maxRepairAttempts": 5,
+        "maxTransportRetries": 2,
+        "taskTimeoutMs": 600000,
+        "dailyTokenBudget": null
+      },
+      "allowPrivateEndpoint": false,
+      "enabled": true
     }
   ],
   "schemaVersion": 1

@@ -2,6 +2,12 @@
 
 [User guide](README.md) · [Development process](PROCESS.md) · [Issue register](docs/plans/Issues/README.md)
 
+## 3 December 2026 · Windows x64 v0.1.0-preview.4
+
+- The Windows host can save a project trial code or a personal DeepSeek key in **Tools → AI settings**. The trial address and public certificate ship in the ZIP. Credentials are encrypted on the host computer.
+- A clean Windows installation verified all 539 package files and completed real requests through both providers. With an exhausted trial code, a Stumpsville player rolled a check and saved a note.
+- The trial reports server and quota availability. The room remains playable after the allowance is exhausted. [Win64 release](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.4)
+
 ## 28 November 2026 · Windows x64 v0.1.0-preview.3
 
 - `Start.cmd` opens the Stumpsville host panel directly. Multiplayer, AI settings and the engine console are available from `Tools.cmd`. [Windows preview](https://github.com/sd5913/OnlineCOC/releases/tag/v0.1.0-preview.3)

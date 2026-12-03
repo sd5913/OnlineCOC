@@ -1,4 +1,4 @@
-OnlineCOC · Windows x64 · v0.1.0-preview.3
+OnlineCOC · Windows x64 · v0.1.0-preview.4
 
 首次开局
 1. 将整个 ZIP 解压至较短的可写路径，例如 D:\Games。
@@ -9,7 +9,9 @@ OnlineCOC · Windows x64 · v0.1.0-preview.3
 
 其他入口
 双击 Tools.cmd 可打开联机、AI 设置或基础引擎测试台。
-房主使用 AI 时需填写自己的 DeepSeek API key。公网发布还需平台授权和可信 HTTPS。
+在 AI 设置中保存项目试用码或自己的 DeepSeek API Key。试用连接地址和证书已内置。
+在开房面板勾选「加载 AI 助手」，由 KP 在房间 AI 设置选择 onlinecoc-trial（试用）或 deepseek-main（个人密钥）并授权外发范围。
+检查试用服务器和额度免费，额度不足仍可继续跑团。公网发布还需平台授权和可信 HTTPS。
 升级时先停止房间，备份 userdata/rooms，在单独目录解压新版。
 
 First session
@@ -20,7 +22,9 @@ First session
 5. Start the room. Use the same panel to stop it after play.
 
 Open Tools.cmd for LAN and web hosting, DeepSeek setup or the base engine console.
-The host supplies their own DeepSeek API key. Internet hosting requires publishing authorization and trusted HTTPS.
+In AI settings, save a project trial code or a personal DeepSeek API key. The trial address and certificate are bundled.
+Select 加载 AI 助手 in the host panel. In room AI settings choose onlinecoc-trial or deepseek-main and authorize data sharing.
+Trial availability checks are free. Normal play continues when trial quota runs out. Internet hosting requires publishing authorization and trusted HTTPS.
 Before upgrading, stop the room, back up userdata/rooms and extract the new ZIP into a separate folder.
 
 Licenses / 许可: THIRD_PARTY_LICENSES/

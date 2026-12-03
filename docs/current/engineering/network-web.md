@@ -4,8 +4,12 @@
 - 文档子类：工程
 - 状态：有效
 - 创建日期：2026-11-13
-- 最后更新：2026-11-26
+- 最后更新：2026-12-03
 - 关联文档：[快速使用](../../../engineering/network-web/README.md)、[P2P 基础](network-p2p.md)、[后续验收](../../plans/browser-room-portal.md)、[域名步骤](../../plans/cloud-server-deployment-research.md#61-在腾讯云取得并接入域名)、[目录清单](hierarchy.md)
+
+## 可选 AI 试用入口
+
+现有服务器的 HTTPS 443 入口将 `/ai-trial/v1/` 下三条固定路由转发至本机独立服务。部署开关为 `ONLINECOC_TRIAL_PROXY=1`。转发与房间账号、游戏过程独立。见[服务运维与接口](../../../engineering/ai-trial/README.md)。
 
 ## 1. 已实现范围
 

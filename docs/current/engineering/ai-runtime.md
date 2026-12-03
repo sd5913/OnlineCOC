@@ -4,8 +4,12 @@
 - 文档子类：工程
 - 状态：有效
 - 创建日期：2026-11-12
-- 最后更新：2026-11-23
+- 最后更新：2026-12-03
 - 关联文档：[工程索引](README.md)、[模块入口](../../../engineering/ai/README.md)、[设计](../../plans/ai-runtime-design.md)、[施工计划](../../plans/ai-runtime-construction-plan.md)
+
+## 项目试用与自配服务商
+
+源码房主可选择 `onlinecoc-trial`，在本机管理器检查服务器与额度可用性。房间继续按 KP 选择的范围外发。自配 `deepseek-main` 可独立选择。见[房主步骤](../../../engineering/ai/README.md#项目-ai-试用)和[服务端限额与验收](../../../engineering/ai-trial/README.md)。
 
 ## 当前阶段
 

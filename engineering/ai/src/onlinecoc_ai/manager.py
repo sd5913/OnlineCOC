@@ -209,6 +209,24 @@ def create_manager_app(manager, port=8776):
         await manager.close_session(auth(request, True))
         response = JSONResponse({'locked': True});response.delete_cookie('onlinecoc-ai-manager');return response
 
+    @app.post('/manager/api/trial/setup')
+    async def trial_setup(request: Request):
+        from . import trial
+        auth(request, True)
+        data = await body(request)
+        require(set(data)=={'code'} and isinstance(data['code'],str) and re.fullmatch(r'[A-Za-z0-9_-]{43}',data['code']), 'INPUT_INVALID')
+        value = trial.profile()
+        old = load_profiles(manager.config).get(trial.ID)
+        save_profile(value,manager.config,expected_revision=old['revision'] if old else 0)
+        manager.vault.put(trial.REFERENCE,data['code'])
+        return await trial.availability(manager.vault)
+
+    @app.get('/manager/api/trial/status')
+    async def trial_status(request: Request):
+        from .trial import availability
+        auth(request)
+        return await availability(manager.vault)
+
     @app.get('/manager/api/providers')
     def providers(request: Request):auth(request);return manager.profiles()
 

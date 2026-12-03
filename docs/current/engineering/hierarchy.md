@@ -310,10 +310,11 @@
 | `engineering/desktop/tests/test_desktop.py` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `engineering/desktop/verify_environment.py` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `launcher-config.json` | Windows 安装/启动工具、配置、测试或更新问题文档 |
+| `QuickStart/win64/course_preset.py`、`course-key.html`、`course-key.js` | Win64 私有凭据预设与双语试用码、个人密钥设置页 |
 | `QuickStart/win64/Start.cmd` | 体验包本机开房入口 |
 | `QuickStart/win64/Tools.cmd` | 体验包工具入口 |
 | `QuickStart/win64/launcher.py` | 体验包工具菜单与进程启动 |
-| `QuickStart/win64/build.py` | 基于 preview.2 ZIP 构建 preview.3 |
+| `QuickStart/win64/build.py` | 从校验过的 preview.3 和公开试用连接包构建 preview.4 |
 | `QuickStart/win64/README.txt` | 体验包双语开局说明 |
 | `QuickStart/启动OnlineCOC.exe` | Windows 安装/启动工具、配置、测试或更新问题文档 |
 | `QuickStart/安装依赖.exe` | Windows 安装/启动工具、配置、测试或更新问题文档 |
@@ -679,6 +680,9 @@
 | `engineering/acceptance/ai-runtime/ai-2-lock.xml` | 房间 AI 契约、模块、共同执行器、夹具或验收证据 |
 | `engineering/acceptance/ai-runtime/ai-2.json` | 房间 AI 契约、模块、共同执行器、夹具或验收证据 |
 | `engineering/acceptance/ai-runtime/ai-2.xml` | 房间 AI 契约、模块、共同执行器、夹具或验收证据 |
+| `docs/plans/ai-trial-relay.md` | AI 试用转发实施与验收计划 |
+| `engineering/ai-trial/` | 独立试用服务、预算账本与管理员 CLI、部署单元和本地专项验收 |
+| `engineering/ai/src/onlinecoc_ai/trial.py` | 房主试用连接、TLS 与可用性检查 |
 | `engineering/ai/.gitignore` | 房间 AI 契约、模块、共同执行器、夹具或验收证据 |
 | `engineering/ai/examples/ai-providers.json` | 房间 AI 契约、模块、共同执行器、夹具或验收证据 |
 | `engineering/ai/examples/bonus-15.json` | 房间 AI 契约、模块、共同执行器、夹具或验收证据 |

@@ -12,6 +12,21 @@
 
 同一 `.venv` 供 AI Manager 和树桩镇当前启动入口共用；公网/P2P 的独立环境仍按对应模块安装。仅安装运行依赖不会安装 pytest、Playwright 等开发测试依赖。
 
+### 项目 AI 试用
+
+以下步骤适用于当前源码版。Win64 preview.4 已内置试用地址和 CA，从体验包的 `Tools.cmd` →「AI 设置」保存试用码或个人 Key 即可。
+
+1. 向管理员领取个人试用码和房主连接包。此电脑已有项目公网联机连接配置时，可直接使用该配置。
+2. 新房主将连接包中的 `connection.json`、`trial-ca.pem` 解压到 `%LOCALAPPDATA%\OnlineCOC\AI\trial\`。这两个文件只提供公开地址和证书。也可通过 `ONLINECOC_TRIAL_URL` 与 `ONLINECOC_TRIAL_CA` 指定 HTTPS 基址和 CA 文件。
+3. 打开 [start-manager.cmd](start-manager.cmd)。
+4. 在「服务商 → 项目 AI 试用」中填入试用码。
+5. 点击「保存试用码」。管理器将码加密保存在当前 Windows 用户的凭据库。
+6. 点击「检查可用性」，确认「服务器」和「额度」均显示可用。这一步不产生推理费用。
+7. 用 KP 账号打开房间的「KP 审核与设置 → 服务与外发范围」。
+8. 选择 `onlinecoc-trial`，勾选本次允许外发的资料范围，保存设置。
+
+额度不足时仍可继续游玩。需要用自己的 Key 时，选择已配置的 `deepseek-main` 并保存。管理员发码、费用计算和故障处理见[试用服务](../ai-trial/README.md)。
+
 ### 安装与连接失败后重试
 
 | 现象 | 处理与成功标志 |

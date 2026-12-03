@@ -1,0 +1,29 @@
+[Unit]
+Description=OnlineCOC DeepSeek trial relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=onlinecoc-ai-trial
+StateDirectoryMode=0700
+UMask=0077
+WorkingDirectory=/opt/onlinecoc-ai-trial
+LoadCredentialEncrypted=deepseek:/etc/credstore.encrypted/onlinecoc-trial.deepseek
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/onlinecoc-ai-trial/venv/bin/python -m uvicorn server:production --factory --host 127.0.0.1 --port 8443 --workers 1 --timeout-keep-alive 5 --limit-concurrency 32 --no-access-log --no-proxy-headers
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

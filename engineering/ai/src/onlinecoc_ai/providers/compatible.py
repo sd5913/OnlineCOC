@@ -68,6 +68,9 @@ class CompatibleProvider:
             result["tools"] = tools
         return result
 
+    def headers(self,key,raw):
+        return {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
+
     async def complete(self, messages, tools=(), *, allow_disabled=False):
         require(self.profile["enabled"] or allow_disabled, "PROFILE_DISABLED")
         body = self.body(messages, list(tools))
@@ -78,7 +81,7 @@ class CompatibleProvider:
         try:
             async with asyncio.timeout(self.profile["request"]["totalTimeoutMs"] / 1000):
                 async with self.client.stream("POST", self.endpoint, content=raw,
-                    headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}) as response:
+                    headers=self.headers(key,raw)) as response:
                     status = response.status_code
                     if status in (401, 403):
                         raise ProviderError("PROVIDER_AUTH_FAILED", status=status)

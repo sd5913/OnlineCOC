@@ -486,6 +486,8 @@ class Coordinator:
         self._set(identifier, "generating", lease={"id": uuid.uuid4().hex, "expiresAt": self.host.clock() + profile["limits"]["taskTimeoutMs"] / 1000})
         trace.at('provider_create')
         provider = self.provider_factory(profile)
+        from .trial import TrialProvider
+        if isinstance(provider,TrialProvider):provider.operation_id=identifier
         try:
             async with asyncio.timeout(profile["limits"]["taskTimeoutMs"] / 1000):
                 trace.at('context_capture')

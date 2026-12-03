@@ -31,6 +31,27 @@ def unlock(manager, client):
     client.headers['X-CSRF-Token'] = result.json()['csrf']
 
 
+def test_trial_setup_and_status_keep_invitation_private(manager, monkeypatch):
+    from onlinecoc_ai import trial
+
+    code = "a" * 43
+    async def status(vault):
+        return {"serverAvailable": True, "quotaAvailable": vault.get(trial.REFERENCE) == code}
+
+    monkeypatch.setattr(trial, "availability", status)
+    with TestClient(create_manager_app(manager), base_url="http://127.0.0.1:8776") as client:
+        assert client.get("/manager/api/trial/status").status_code == 403
+        unlock(manager, client)
+        assert client.get("/manager/api/trial/status").json() == {"serverAvailable": True, "quotaAvailable": False}
+        assert client.post("/manager/api/trial/setup", json={"code": "bad"}).status_code != 200
+        result = client.post("/manager/api/trial/setup", json={"code": code})
+        assert result.json() == {"serverAvailable": True, "quotaAvailable": True}
+        assert code not in manager.config.read_text() and code not in manager.vault.path.read_text()
+        saved = load_profiles(manager.config)
+        assert saved[trial.ID]["baseUrl"] == trial.PROFILE_URL
+        assert saved["deepseek-main"]["adapter"] == "deepseek-chat"
+
+
 def test_local_boundary_bootstrap_csrf_and_lock(manager):
     with TestClient(create_manager_app(manager), base_url='http://127.0.0.1:8776') as client:
         assert client.get('/manager/api/providers').status_code == 403

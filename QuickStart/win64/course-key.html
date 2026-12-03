@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnlineCOC · Room AI</title><link rel="stylesheet" href="/course-key.css">
+<main><h1>房间 AI / Room AI</h1>
+<section><h2>项目试用 / Project trial</h2>
+<form id="trial"><label for="code">试用码 / Trial code</label>
+<input id="code" type="password" autocomplete="off" spellcheck="false" required maxlength="43">
+<button>保存试用码 / Save code</button>
+<button id="check" type="button" class="secondary">检查可用性 / Check availability</button></form>
+<p id="flags" role="status"></p></section>
+<section><h2>自配 DeepSeek / Personal DeepSeek</h2>
+<form id="owner"><label for="key">DeepSeek API key</label>
+<input id="key" type="password" autocomplete="off" spellcheck="false" required>
+<button>保存密钥 / Save key</button>
+<button id="probe" type="button" class="secondary">测试连接（计费） / Test connection (billable)</button></form></section>
+<p id="status" role="status"></p>
+<a href="/">进入 AI 工作台 / Open AI manager</a>
+<aside>在房间启用 AI，选择 onlinecoc-trial（试用）或 deepseek-main（个人密钥），并授权可以外发的资料。试用额度不足仍可正常游玩。<br>Enable AI in the room, choose onlinecoc-trial or deepseek-main and select what the GM allows it to share. Play continues when trial quota runs out.</aside></main>
+<script type="module" src="/course-key.js"></script></html>

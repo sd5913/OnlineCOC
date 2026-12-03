@@ -13,6 +13,7 @@
 | 路径 | 职责 |
 | --- | --- |
 | [network-web/](network-web/README.md) | 浏览器账号、代号房间、快捷重入、黑名单与独立按需游戏页；服务器部署见[工程说明](../docs/current/engineering/network-web.md) |
+| [ai-trial/](ai-trial/README.md) | 项目试用码、DeepSeek 转发、用量与累计人民币限额 |
 | `ai/` | 房间 AI 独立模块；服务商/队列、A/B/C、上下文/记忆、KP 面板与主机审批发布，阶段状态见[工程说明](../docs/current/engineering/ai-runtime.md) |
 | [network-p2p/](network-p2p/README.md) | 公网开房/加入快速使用；配置、P2P/文件同步和云端运维见[工程说明](../docs/current/engineering/network-p2p.md) |
 | `network-lan/` | 独立 LAN HTTP/WebSocket 网关及可嵌入/独立 GUI，不导入后端业务 |
